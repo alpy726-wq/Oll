@@ -130,13 +130,14 @@ class CTConv(nn.Module):
                 out[sel] = fft_causal_conv(u[sel], k.sum(-1).real).to(out.dtype)
         if bool((~regular).any()):
             sel = torch.nonzero(~regular).squeeze(1)
-            if torch.is_grad_enabled() and u.requires_grad:
+            if self.CHECKPOINT and torch.is_grad_enabled() and u.requires_grad:
                 from torch.utils.checkpoint import checkpoint
                 out[sel] = checkpoint(self._scan_rows, u[sel], dt[sel], q[sel], use_reentrant=False).to(out.dtype)
             else:
                 out[sel] = self._scan_rows(u[sel], dt[sel], q[sel]).to(out.dtype)
         return out
 
+    CHECKPOINT = True  # recompute the irregular-clock scan in backward instead of storing it (memory for time)
     FAST_SCAN = False  # (off: forward exact to 1e-6 but gradients lose ~7% in float32) float32 real-arithmetic scan with time-adaptive chunks (exact up to float32 rounding)
 
     def _scan_rows(self, u, dt, q):
@@ -144,7 +145,26 @@ class CTConv(nn.Module):
         ccq = cc * torch.exp(q[..., None, None].float() * a)
         if self.FAST_SCAN:
             return self.scan_fast(u, dt, a, ccq)
+        if self.ASSOC_SCAN and u.is_cuda:
+            return self.scan_assoc(u, dt, a, ccq)
         return self.scan(u, dt, a, ccq)
+
+    ASSOC_SCAN = True  # on GPU: log-depth parallel scan in complex64, the same recurrence (and precision) as step().
+    # On CPU the chunked complex128 scan is faster (0.23 s vs 0.41 s fwd+bwd at B16 T128 C192), so it stays there.
+
+    @staticmethod
+    def scan_assoc(u, dt, a, cc):
+        """s_t = e^{a dt_t} s_{t-1} + u_t by recursive doubling (Hillis-Steele): log2(T) elementwise passes, every factor
+        |e^{a dt}| <= 1 so nothing grows; same arithmetic as step(), which is what inference runs."""
+        A = torch.exp(dt[..., None, None].float() * a)  # (B,T,C,M)
+        s = u[..., None].float() * torch.ones_like(A)
+        T, d = u.shape[1], 1
+        while d < T:
+            s = torch.cat([s[:, :d], s[:, d:] + A[:, d:] * s[:, :-d]], 1)
+            if 2 * d < T:
+                A = torch.cat([A[:, :d], A[:, d:] * A[:, :-d]], 1)
+            d *= 2
+        return (s * cc).sum(-1).real
 
     def scan_fast(self, u, dt, a, cc, bound=60.0):
         """same recurrence as scan(), in float32 real arithmetic. Chunks end where the elapsed time inside the chunk
@@ -194,8 +214,11 @@ class CTConv(nn.Module):
         for st in range(0, T, chunk):  # complex128 inside the chunk: |exp(-a c)| <= e^600
             uc, ccc = u[:, st:st + chunk], cc[:, st:st + chunk]
             c = dt[:, st:st + chunk].double().cumsum(1)[..., None, None]  # (B,n,1,1)
-            acc = torch.cumsum(torch.exp(-a64 * c) * uc[..., None].double(), 1)  # (B,n,C,M)
-            sc = torch.exp(a64 * c) * (acc + s[:, None])
+            # e^{-a c} and e^{a c} from one real exp, cos and sin (a = -lam + i om): half the work of two complex exps
+            lc, oc = -a64.real * c, a64.imag * c
+            E, cs, sn = torch.exp(lc), torch.cos(oc), torch.sin(oc)
+            acc = torch.cumsum(torch.complex(E * cs, -E * sn) * uc[..., None].double(), 1)  # (B,n,C,M)
+            sc = torch.complex(cs / E, sn / E) * (acc + s[:, None])
             ys.append((sc.to(torch.complex64) * ccc).sum(-1).real)
             s = sc[:, -1]
         return torch.cat(ys, 1)

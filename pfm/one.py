@@ -28,6 +28,25 @@ from .continuous import CTConv
 PHASE_PARAMS = ("theta", "sigma", "alpha", "kq", "kp", "pl")
 
 
+class _Perm(torch.autograd.Function):
+    """x[..., perm] whose backward gathers with the inverse permutation (index backward would scatter-add)"""
+    @staticmethod
+    def forward(ctx, x, perm, inv):
+        ctx.save_for_backward(inv)
+        return x[..., perm]
+
+    @staticmethod
+    def backward(ctx, g):
+        inv, = ctx.saved_tensors
+        return g[..., inv], None, None
+
+
+def unit32(ph):
+    """e^{i ph} as complex64; the phase is summed in float64, wrapped to [0, 2pi), then cast (error ~4e-7 rad)"""
+    ph = torch.remainder(ph, 2 * math.pi).float()
+    return torch.polar(torch.ones_like(ph), ph)
+
+
 class PhaseLinear(nn.Module):
     """Per-prime real-linear map of the phasor (Re z_k, Im z_k): a learnable, invertible 2x2 matrix per prime.
     Rotation by e^{i 2 pi c f_k} adds a constant c to the encoded value (group law); rotation by psi differences converts
@@ -135,6 +154,7 @@ class OneMachine(nn.Module):
         self.mem_orders = tuple(mem_orders)
         gperm = torch.Generator().manual_seed(4242)
         self.register_buffer("ctx_perm", torch.stack([torch.arange(RM)] + [torch.randperm(RM, generator=gperm) for _ in range(max(self.mem_orders) - 1)]), persistent=False)
+        self.register_buffer("ctx_inv", torch.argsort(self.ctx_perm, dim=1), persistent=False)
         if len(self.mem_orders) > 1:
             self.mem_order_logw = nn.Parameter(torch.zeros(len(self.mem_orders)))
         self.readout_amp = readout_amp  # ablation: read out with the p^{-1/2} amplitude instead of flat
@@ -264,13 +284,18 @@ class OneMachine(nn.Module):
 
     def context_phases(self, P, n):
         """order-n context key phases: sum_{i<n} perm_i(P_{t-i}) (events before the window contribute phase 0)."""
-        if n == 1:
-            return P
-        out = P.clone()
-        for i in range(1, n):
-            sh = torch.zeros_like(P)
-            sh[:, i:] = P[:, :-i]
-            out = out + sh[..., self.ctx_perm[i]]
+        return self.context_keys(P, (n,))[n]
+
+    def context_keys(self, P, orders):
+        """phases of every order at once: the orders are nested sums, so each shifted, permuted copy of P is built once
+        (perm backward = gather with the inverse permutation, not a scatter)."""
+        out, acc, done, T = {}, P, 1, P.shape[1]
+        for n in sorted(set(orders)):
+            for i in range(done, n):
+                if i < T:
+                    acc = acc + Fn.pad(_Perm.apply(P[:, :-i], self.ctx_perm[i], self.ctx_inv[i]), (0, 0, i, 0))
+            done = max(done, n)
+            out[n] = acc
         return out
 
     def _word_byte(self, x, s):
@@ -338,11 +363,12 @@ class OneMachine(nn.Module):
         decay = torch.exp(-self.mem_logmu.exp() * (tau[:, :, None] - tau[:, None, :]).clamp(min=0))
         mask = torch.tril(torch.ones(T, T, dtype=torch.bool, device=x.device), -1) & (torch.arange(T, device=x.device)[None, :] >= 1)
         W, Wc, kms = 0, 0, []
+        CK = self.context_keys(P, [n for n in self.mem_orders if n > 0])
         for o, (n, w) in enumerate(zip(self.mem_orders, self.order_weights())):
             if n == 0:
                 k = self.word_keys(x, s, dt)
             else:
-                k = torch.polar(torch.ones(1, dtype=torch.float64, device=x.device), self.context_phases(P, n)).to(torch.complex64)
+                k = unit32(CK[n])
             sim = (k @ k.conj().transpose(1, 2)) / self.RM  # sim[t, i] = <K_t, K_i>
             S = torch.zeros(B, T, T, dtype=torch.complex64, device=x.device)
             S[:, :, 1:] = sim[:, :, :-1]  # pair stored at write time j uses key K_{j-1}
@@ -587,7 +613,7 @@ class OneMachine(nn.Module):
                 k, wst = self.word_step(x, s, dt, st)
             else:
                 ph_n = sum(hist[:, i][:, self.ctx_perm[i]] for i in range(n))
-                k = torch.polar(torch.ones(1, dtype=torch.float64, device=x.device), ph_n).to(torch.complex64)
+                k = unit32(ph_n)
             ro = torch.einsum("bm,bmr->br", k, M[o]) / self.RM
             r = r + w * ro
             if self.copy_out:

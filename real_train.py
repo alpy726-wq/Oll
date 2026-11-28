@@ -40,6 +40,8 @@ a = ap.parse_args()
 if a.seasonal:
     a.clock = True
 torch.set_num_threads(a.threads)
+from pfm import continuous
+continuous.CTConv.CHECKPOINT = a.device != "cpu"  # CPU: memory is plentiful, recomputing the scan costs ~1/3 of a step
 torch.manual_seed(a.seed)
 rng = np.random.default_rng(a.seed)
 abl = set(x for x in a.ablate.split(",") if x)
