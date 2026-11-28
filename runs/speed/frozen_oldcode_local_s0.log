@@ -1,0 +1,4 @@
+/tmp/claude-0/-home-user-Oll/12fd9b7b-bbc7-5625-be85-a278aed3bf03/scratchpad/oldwt/real_train.py:91: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  log.append(dict(step=step, domain=b["domains"][0], loss=float(loss), sec=time.time() - t0)); print(log[-1], flush=True)
+{'step': 0, 'domain': 'text', 'loss': 9.928730964660645, 'sec': 1.9931752681732178}
