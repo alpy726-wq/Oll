@@ -42,3 +42,8 @@ Frozen vs base: text -0.48 bits/byte (-11%, both seeds: 3.977/4.046 vs 4.562/4.4
 weather slightly worse (+0.04 val, +0.055 test) and market worse (+0.14 val, +0.15 test). The query head was the only
 feature that helped market. Removing query + meaning together gained far more on text (-0.44) than either alone
 (-0.015, -0.077): the two interfered. Architecture frozen at this config; market and weather noted as known weaknesses.
+
+## Noise caveat (added after runs/speed)
+Repeated runs (runs/speed/SUMMARY.md) show text VAL trajectory noise of ~+-0.2 bits/byte
+with 2 seeds. Only the seasonal/clock effect is clearly above noise; smaller deltas are
+not established.
