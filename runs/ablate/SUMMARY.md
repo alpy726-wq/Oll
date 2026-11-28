@@ -21,3 +21,24 @@ Decision (to be confirmed by runs/ablate/frozen_s{0,1} against base_RM1024_s{0,1
 - drop meaning memory from the language-model trunk: costs 0.077 bits/byte on text, both seeds; meaning retrieval
   stays in Oll-Reader, where it is measured.
 - keep seasonal + clock (largest single contribution), context orders, copy read-out, anticipation.
+
+## Confirmation: frozen config vs base at the same memory size (RM 1024), 2 seeds each
+
+frozen = context orders 1,4,8,12 + copy read-out + clock + seasonal memory + anticipation (no query head, no meaning memory).
+
+| val            | weather | grid   | market | audio  | text (bits/byte) | params  | CPU sec |
+|----------------|---------|--------|--------|--------|------------------|---------|---------|
+| base RM1024    | -1.381  | -0.078 | -0.795 | -1.743 | 4.490            | 81,176  | ~1760   |
+| full (all on)  | -1.228  | -0.020 | -0.745 | -1.648 | 4.450            | 130,116 | ~10000  |
+| **frozen**     | -1.341  | -0.135 | -0.652 | -1.764 | **4.012**        | 116,814 | ~4000   |
+
+| test           | weather | grid   | market | audio  | text   |
+|----------------|---------|--------|--------|--------|--------|
+| base RM1024    | -1.548  | -0.237 | -0.867 | -1.330 | 4.534  |
+| full (all on)  | -1.345  | -0.102 | -0.819 | -1.180 | 4.503  |
+| **frozen**     | -1.493  | -0.294 | -0.713 | -1.360 | 4.061  |
+
+Frozen vs base: text -0.48 bits/byte (-11%, both seeds: 3.977/4.046 vs 4.562/4.419), grid and audio better;
+weather slightly worse (+0.04 val, +0.055 test) and market worse (+0.14 val, +0.15 test). The query head was the only
+feature that helped market. Removing query + meaning together gained far more on text (-0.44) than either alone
+(-0.015, -0.077): the two interfered. Architecture frozen at this config; market and weather noted as known weaknesses.
