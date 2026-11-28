@@ -1,0 +1,35 @@
+/home/runner/work/Oll/Oll/real_train.py:91: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log.append(dict(step=step, domain=b["domains"][0], loss=float(loss), sec=time.time() - t0)); print(log[-1], flush=True)
+{'step': 0, 'domain': 'text', 'loss': 5.214604377746582, 'sec': 0.26593494415283203}
+{'step': 100, 'domain': 'weather', 'loss': -1.009450912475586, 'sec': 57.08974766731262}
+{'step': 200, 'domain': 'weather', 'loss': -1.0687199831008911, 'sec': 114.01596188545227}
+{'step': 300, 'domain': 'text', 'loss': 4.0514020919799805, 'sec': 174.9351568222046}
+{'step': 400, 'domain': 'text', 'loss': 3.7085177898406982, 'sec': 236.36418795585632}
+{'step': 500, 'domain': 'weather', 'loss': -1.3940931558609009, 'sec': 292.0788731575012}
+{'step': 600, 'domain': 'text', 'loss': 3.6709561347961426, 'sec': 350.8818290233612}
+{'step': 700, 'domain': 'audio', 'loss': -1.0186998844146729, 'sec': 404.7422432899475}
+{'step': 800, 'domain': 'market', 'loss': -0.9000579714775085, 'sec': 461.2618839740753}
+{'step': 900, 'domain': 'text', 'loss': 3.4834506511688232, 'sec': 521.0647683143616}
+{'step': 1000, 'domain': 'audio', 'loss': -1.058756709098816, 'sec': 586.7093632221222}
+{'step': 1100, 'domain': 'text', 'loss': 3.4521727561950684, 'sec': 648.7986176013947}
+{'step': 1200, 'domain': 'weather', 'loss': -1.52800452709198, 'sec': 708.8180115222931}
+{'step': 1300, 'domain': 'text', 'loss': 3.4372169971466064, 'sec': 769.8868565559387}
+{'step': 1400, 'domain': 'grid', 'loss': -0.1933121681213379, 'sec': 831.0769755840302}
+{'step': 1500, 'domain': 'grid', 'loss': -0.4983252286911011, 'sec': 893.0200836658478}
+{'step': 1600, 'domain': 'grid', 'loss': -0.42967864871025085, 'sec': 956.5628271102905}
+{'step': 1700, 'domain': 'text', 'loss': 3.3142571449279785, 'sec': 1019.3913774490356}
+{'step': 1800, 'domain': 'audio', 'loss': -1.0555392503738403, 'sec': 1076.2748057842255}
+{'step': 1900, 'domain': 'grid', 'loss': -0.28612378239631653, 'sec': 1138.2758762836456}
+{'step': 2000, 'domain': 'grid', 'loss': -0.4948980212211609, 'sec': 1195.7364864349365}
+{'step': 2100, 'domain': 'text', 'loss': 3.259204387664795, 'sec': 1257.0740003585815}
+{'step': 2200, 'domain': 'weather', 'loss': -1.31747305393219, 'sec': 1316.3042123317719}
+{'step': 2300, 'domain': 'weather', 'loss': -1.282377004623413, 'sec': 1373.4398310184479}
+{'step': 2400, 'domain': 'weather', 'loss': -1.2395762205123901, 'sec': 1431.862963438034}
+{'step': 2500, 'domain': 'weather', 'loss': -1.5768986940383911, 'sec': 1488.7420618534088}
+{'step': 2600, 'domain': 'audio', 'loss': -1.6026018857955933, 'sec': 1553.7587475776672}
+{'step': 2700, 'domain': 'market', 'loss': -0.9987820982933044, 'sec': 1619.673812866211}
+{'step': 2800, 'domain': 'audio', 'loss': -1.7655928134918213, 'sec': 1681.828274011612}
+{'step': 2900, 'domain': 'weather', 'loss': -1.5166221857070923, 'sec': 1743.576604604721}
+VAL {"weather": -1.387915015220642, "grid": -0.07400733977556229, "market": -0.7760219573974609, "audio": -1.7502647638320923, "text": 4.561566705686429} 
+TEST {"weather": -1.5511845350265503, "grid": -0.233014777302742, "market": -0.8596355319023132, "audio": -1.3413728475570679, "text": 4.592693157735486}
