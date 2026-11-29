@@ -1,0 +1,80 @@
+{
+ "args": {
+  "tag": "grid/D_sel_carry_s1",
+  "arch": "v3",
+  "heads": 8,
+  "selective": true,
+  "mlp": 0,
+  "carry": 32,
+  "gH": 0,
+  "R": 128,
+  "L": 4,
+  "RM": 1024,
+  "d": 256,
+  "gL": 5,
+  "B": 16,
+  "T": 256,
+  "lr": 0.002,
+  "minutes": 150.0,
+  "rounds": 1,
+  "eval_every": 30,
+  "threads": 4,
+  "resume_from_run": "",
+  "seed": 1
+ },
+ "params": 266482,
+ "round": 1,
+ "done": true,
+ "words_seen": 1165165.7142857143,
+ "curve": [
+  {
+   "step": 307,
+   "hours": 0.5011063960525725,
+   "bytes": 1257472,
+   "val_bpb": 4.663109013087185
+  },
+  {
+   "step": 625,
+   "hours": 0.9987375811073516,
+   "bytes": 2560000,
+   "val_bpb": 4.565297797175141
+  },
+  {
+   "step": 945,
+   "hours": 1.4967976339658102,
+   "bytes": 3870720,
+   "val_bpb": 4.293166564122858
+  },
+  {
+   "step": 1266,
+   "hours": 1.9954438940021726,
+   "bytes": 5185536,
+   "val_bpb": 4.092993404783009
+  },
+  {
+   "step": 1593,
+   "hours": 2.4901298956076303,
+   "bytes": 6524928,
+   "val_bpb": 4.049830774652457
+  }
+ ],
+ "long": {
+  "carry": {
+   "seg0": 4.00793907412047,
+   "seg1_3": 3.772271476953365,
+   "seg4_15": 3.648857586607468,
+   "seg16_31": 3.6592265137852555
+  },
+  "reset": {
+   "seg0": 4.00793907412047,
+   "seg1_3": 4.0612728432897365,
+   "seg4_15": 3.965978918945613,
+   "seg16_31": 4.000571982292449
+  }
+ },
+ "samples": {
+  "The history of the city began in": "The history of the city began in nsp a G \ufffdfhI whh T H a or0 Sin n Rr lstes dethzy clan lan  wh v r s aghnntr s ans athes an am wees san  an  in thehe o\ufffd anlwa anr d\ufffdotey ag dinwsgheeaag bhe or4 dilonn tolaor ae ghes as Ne  pirr ved 'id ar , \ufffdhed asthrdescor thef Sann horr ades tef than wo\ufffd thake8unn d nnf \ufffdo me rru 2 cane c thode f is we War thaded thes thesoZporamlt oees thor T tPes = thesl caththed ernnn porVinr Mes hed af an ",
+  "In 1914 , the war": "In 1914 , the war nsp4a G tis  whh T t a od hace tonr lspes altezy clanr av S \" ad .e aghnnre\ufffds , cea\ufffddes ale b wees wae wan iinet , ple a wlwa asr @ootey a @on wugheea g bantot4thilonn ton , cae \"nme a an t pireuye meid ar , \ufffdhr .r thr Psuy \ufffdtonf Sann hofr ade otefre Ha wa fehake8unn thhhon\ufffdn me reul2 wase c thode fris wa hrr thhoe /thon tontoZpona wa oeee thon T tPeeuca thrl cathr wa are ] pirir re cr wa a fnnr ",
+  " = Music = \n The band released their first album": " = Music = \n The band released their first album osirirG \ufffdif .wh wend a od hais honr lst s asthzy clanr as Sye ad .e aghnnre\ufffdsthos Todes anr bedestheanl an iieet ,od9 Ta whon asr anontyas @ iesca\ufffdTeas 0 he ot4 d lonnr d \n anae \"nme aszie ozirebyed 'id as ,onr anrsthrdesconrt Rf Syen hof wades tef than wond .akearnn d hhon\ufffdt ancrgu 2 case c thode f ir we har \ufffdeaded thonnt atouponas tioenr ,onr TomPesuu( thol caththenne snnnpie honr Hr hed af as "
+ }
+}
