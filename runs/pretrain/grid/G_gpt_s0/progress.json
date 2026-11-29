@@ -1,0 +1,74 @@
+{
+ "args": {
+  "tag": "grid/G_gpt_s0",
+  "arch": "gpt",
+  "heads": 1,
+  "selective": false,
+  "mlp": 0,
+  "carry": 0,
+  "gH": 4,
+  "R": 512,
+  "L": 6,
+  "RM": 1024,
+  "d": 96,
+  "gL": 2,
+  "B": 16,
+  "T": 256,
+  "lr": 0.002,
+  "minutes": 150.0,
+  "rounds": 1,
+  "eval_every": 30,
+  "threads": 4,
+  "resume_from_run": "",
+  "seed": 0
+ },
+ "params": 297856,
+ "round": 1,
+ "done": true,
+ "words_seen": 77325897.14285715,
+ "curve": [
+  {
+   "step": 23277,
+   "hours": 0.49994703312714894,
+   "bytes": 95342592,
+   "val_bpb": 2.1134841890069764
+  },
+  {
+   "step": 45367,
+   "hours": 0.9998480004072189,
+   "bytes": 185823232,
+   "val_bpb": 2.0303113374492217
+  },
+  {
+   "step": 66133,
+   "hours": 1.499748874174224,
+   "bytes": 270880768,
+   "val_bpb": 1.9885041525205656
+  },
+  {
+   "step": 86115,
+   "hours": 1.9996442308690814,
+   "bytes": 352727040,
+   "val_bpb": 1.9567080444116693
+  },
+  {
+   "step": 105719,
+   "hours": 2.4995232178105247,
+   "bytes": 433025024,
+   "val_bpb": 1.9452578611521094
+  }
+ ],
+ "long": {
+  "reset": {
+   "seg0": 1.9728413651846703,
+   "seg1_3": 1.9447749431148658,
+   "seg4_15": 1.9439812718449092,
+   "seg16_31": 1.9745080598030973
+  }
+ },
+ "samples": {
+  "The history of the city began in": "The history of the city began in the series I which the original of the example . In the scene was suppredding for Stern and Cole \u2013 Roman in expedition with a radio approximately 18 g . Extratric lost and capability and low @-@ day due to the Bravardema . \n Reviewers from a distribution for Mexico discover , creating the town office was also four this time operation energy of The Music Tropical Aware , where her series and are",
+  "In 1914 , the war": "In 1914 , the war official for the Tribe of Dain ' Nagles ' as the claimed the magazine rolling , shared was used to say the you to be dancer . \n = = = = Internal and camp = = \n Adrian final academical succession of the marriage on started fortiff and because as tefore began that are magnetic , indigen was such as the ship . \" The edge was later completeenth of the Persua that interest expense in the crew and name",
+  " = Music = \n The band released their first album": " = Music = \n The band released their first album \u2013 a Goover which the original of the exampted selling scene of his from the focus described were sail an independence and a rebrators and discussion grounds . Grand final academical succession , designation areas through set if his broadcast of freest was that are magnifest . After a Pop R @-@ English converseased the just of the law energy of The Music Tropical Aware , where her series and are"
+ }
+}
