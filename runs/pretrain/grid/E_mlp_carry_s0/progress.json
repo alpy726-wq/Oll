@@ -1,0 +1,80 @@
+{
+ "args": {
+  "tag": "grid/E_mlp_carry_s0",
+  "arch": "v3",
+  "heads": 8,
+  "selective": false,
+  "mlp": 2,
+  "carry": 32,
+  "gH": 0,
+  "R": 80,
+  "L": 4,
+  "RM": 1024,
+  "d": 256,
+  "gL": 5,
+  "B": 16,
+  "T": 256,
+  "lr": 0.002,
+  "minutes": 150.0,
+  "rounds": 1,
+  "eval_every": 30,
+  "threads": 4,
+  "resume_from_run": "",
+  "seed": 0
+ },
+ "params": 313794,
+ "round": 1,
+ "done": true,
+ "words_seen": 2595840.0,
+ "curve": [
+  {
+   "step": 717,
+   "hours": 0.5002849100695717,
+   "bytes": 2936832,
+   "val_bpb": 3.779935715504967
+  },
+  {
+   "step": 1414,
+   "hours": 0.999146948258082,
+   "bytes": 5791744,
+   "val_bpb": 3.3752534811882655
+  },
+  {
+   "step": 2126,
+   "hours": 1.4978741930590735,
+   "bytes": 8708096,
+   "val_bpb": 3.1796242144407607
+  },
+  {
+   "step": 2824,
+   "hours": 1.9971339172787137,
+   "bytes": 11567104,
+   "val_bpb": 3.0499175177345856
+  },
+  {
+   "step": 3549,
+   "hours": 2.4949588463041517,
+   "bytes": 14536704,
+   "val_bpb": 2.9943951713214716
+  }
+ ],
+ "long": {
+  "carry": {
+   "seg0": 2.9346053250794317,
+   "seg1_3": 2.8325621135848476,
+   "seg4_15": 2.7093730905549536,
+   "seg16_31": 2.6792635217588425
+  },
+  "reset": {
+   "seg0": 2.9346053250794317,
+   "seg1_3": 3.0118788499386002,
+   "seg4_15": 2.9597685510156837,
+   "seg16_31": 2.956994768243934
+  }
+ },
+ "samples": {
+  "The history of the city began in": "The history of the city began in byplanGomes . = ] = = The hist wory = = \n The was lant and whe Brus and nory the datter and bewent san man in expood of calla as revotey . \n = = \" Teas 00 Ebors dilouge decollat \" mountan theirs , d 's marice bronts hadess . the 1789 , warvade of fress wougderaked on the fr\ufffd mancedul bexie compoute gis was the . Tew the ( = Woup Amplacked \" mortering lup the fim marichers fouge hard tre the fim d",
+  "In 1914 , the war": "In 1914 , the wars spraloution which the of hich to rolst sadutezy 's nolle for thans and the seffed the sanite weas sand an in expood of calla as ar\ufffd Aupan @-@ wash acam bey of the on from of and nown and theire Solle dunaing arrorsthents firt Revers , whruaded tefress wo the akearn . The And mecreal bexie s the of gis was the . The the ( = Woup farl woen \" mor some , = The leve mare hergne preak&re ware a sentr ",
+  " = Music = \n The band released their first album": " = Music = \n The band released their first album of the pover which the of hich to relst sadutezy 's nolle for thans and the seffed the sand becent sand an in expood of calla as ar\ufffd Aupand hich \" Teas , hibors dilouge deass and the bazil of rebyor 's marice brontsthed the plowe Sand hich ade of foth bagugughaked no the fron mecedul bexich to coor gis was the . Tew the ( = Woup Ample oen \" mor thin the the lecat the teren] preak&re was the the t"
+ }
+}
