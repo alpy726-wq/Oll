@@ -1,0 +1,80 @@
+{
+ "args": {
+  "tag": "grid/F_all_carry_s0",
+  "arch": "v3",
+  "heads": 8,
+  "selective": true,
+  "mlp": 2,
+  "carry": 32,
+  "gH": 0,
+  "R": 80,
+  "L": 4,
+  "RM": 1024,
+  "d": 256,
+  "gL": 5,
+  "B": 16,
+  "T": 256,
+  "lr": 0.002,
+  "minutes": 150.0,
+  "rounds": 1,
+  "eval_every": 30,
+  "threads": 4,
+  "resume_from_run": "",
+  "seed": 0
+ },
+ "params": 334914,
+ "round": 1,
+ "done": true,
+ "words_seen": 1519177.142857143,
+ "curve": [
+  {
+   "step": 423,
+   "hours": 0.5012399982743793,
+   "bytes": 1732608,
+   "val_bpb": 4.441251926065597
+  },
+  {
+   "step": 861,
+   "hours": 1.0002759623527526,
+   "bytes": 3526656,
+   "val_bpb": 3.7190441816884645
+  },
+  {
+   "step": 1273,
+   "hours": 1.498336902194553,
+   "bytes": 5214208,
+   "val_bpb": 3.389959218359073
+  },
+  {
+   "step": 1674,
+   "hours": 1.997067639099227,
+   "bytes": 6856704,
+   "val_bpb": 3.2715525141278077
+  },
+  {
+   "step": 2077,
+   "hours": 2.491857061518563,
+   "bytes": 8507392,
+   "val_bpb": 3.214155756542077
+  }
+ ],
+ "long": {
+  "carry": {
+   "seg0": 3.143436978716106,
+   "seg1_3": 3.093350241995129,
+   "seg4_15": 2.9908651784067026,
+   "seg16_31": 2.9764423621741027
+  },
+  "reset": {
+   "seg0": 3.143436978716106,
+   "seg1_3": 3.2340651857249725,
+   "seg4_15": 3.1570642247036464,
+   "seg16_31": 3.17559407979612
+  }
+ },
+ "samples": {
+  "The history of the city began in": "The history of the city began in by 478Gom hI whe The ano . Sth mory lopes astowan lant an Sth a rus andneted thes Sters and becess sand an in et of bex callo and rootey . @-@ wagh and 0000 Mas dilon , decor and nown azan of = = In 's maricker and theness cet Rengand an rurdes teffess wouged akes on thes plommed , Eve Pop coth corfors wal and . dew thes to toup famition of \u001bor Thin thes thes cat thes erend presh res res and nan ",
+  "In 1914 , the war": "In 1914 , the war by 478Gom hI whe The ano . Sth mon alstes astezinel nolle Sy ove . \u0014ourne r\ufffd thes Stere and bece \u2013 's an inde and bex colloind arnotey . @-@ wagh and 0000 of thelon , de , cat \" meniszion pirtured 's maricker and the poulleted 1089 bew rurde of fress wouge . Mearn magh fren mecer Eve Pop coth Norfris wal and . dew the , latoup , Hot oend the the Perlung . \n = Th\u000b\ufffded effond \" Vispe cring 10 nar ",
+  " = Music = \n The band released their first album": " = Music = \n The band released their first album by 478G theI whe The and . Sthe on alstes astezinel nolle Sy of rus and dre\ufffd thes Stere and becess sand an indet , plex callour rarnotey . @-@ wagh and 0000 ot thelon , decol and nownes Not pirtured 's maricker and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and "
+ }
+}
