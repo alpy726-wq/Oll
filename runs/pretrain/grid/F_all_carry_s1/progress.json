@@ -1,0 +1,80 @@
+{
+ "args": {
+  "tag": "grid/F_all_carry_s1",
+  "arch": "v3",
+  "heads": 8,
+  "selective": true,
+  "mlp": 2,
+  "carry": 32,
+  "gH": 0,
+  "R": 80,
+  "L": 4,
+  "RM": 1024,
+  "d": 256,
+  "gL": 5,
+  "B": 16,
+  "T": 256,
+  "lr": 0.002,
+  "minutes": 150.0,
+  "rounds": 1,
+  "eval_every": 30,
+  "threads": 4,
+  "resume_from_run": "",
+  "seed": 1
+ },
+ "params": 334914,
+ "round": 1,
+ "done": true,
+ "words_seen": 1193691.4285714286,
+ "curve": [
+  {
+   "step": 329,
+   "hours": 0.5005670367346869,
+   "bytes": 1347584,
+   "val_bpb": 4.220058447971932
+  },
+  {
+   "step": 644,
+   "hours": 0.9969234009583791,
+   "bytes": 2637824,
+   "val_bpb": 3.819806930567652
+  },
+  {
+   "step": 954,
+   "hours": 1.4950205172432793,
+   "bytes": 3907584,
+   "val_bpb": 3.581825282792602
+  },
+  {
+   "step": 1296,
+   "hours": 1.9918976563215256,
+   "bytes": 5308416,
+   "val_bpb": 3.453887144711351
+  },
+  {
+   "step": 1632,
+   "hours": 2.486524593830109,
+   "bytes": 6684672,
+   "val_bpb": 3.356442618002255
+  }
+ ],
+ "long": {
+  "carry": {
+   "seg0": 3.293034367742611,
+   "seg1_3": 3.25304874538231,
+   "seg4_15": 3.180867712806515,
+   "seg16_31": 3.1775561868641513
+  },
+  "reset": {
+   "seg0": 3.293034367742611,
+   "seg1_3": 3.3656139127842306,
+   "seg4_15": 3.303425731490393,
+   "seg16_31": 3.316790417297616
+  }
+ },
+ "samples": {
+  "The history of the city began in": "The history of the city began in \ufffdsprilGamis . = wo the of hath to rolstes astezan land an Soumed . \u0014ofrongr\ufffd thes Sodes and becest sand an in et , plovicalla as as ofey . @-@ waghesca 03 , Masth loxpe des ande gnow as El ouirtuved 's marick arent\ufffd hanyss Hete freden hofruades tefress wough \ufffdakes nome hofr\ufffd an creguve Pop coth des gis wal andes dew thes to toupkes wanoen \" mor s tPesurR thel cath as herend presh&res andes Ufeas ",
+  "In 1914 , the war": "In 1914 , the war \ufffdsp alGe for whe The a of hath to rolspes astez selant an Som a ruspofrnere\ufffd thes Sters andubeded heang an indet , plovical a as aroonty a @-@ wagh eas 03 Ebors dilong to borcat \" menistil ofirtuved 's mar , \ufffdUdarsthedess cete freden hofruade of fress wough \ufffdakes nomagh fr\ufffd an \u0017rgulvecase coth der groung hare . / wotillith toupk ar thoen \" mor stinerluR thel cath as hersunde bin&res a was Ufeas ",
+  " = Music = \n The band released their first album": " = Music = \n The band released their first album \ufffdspos Gomist whe ond a of hath to rolstes astezanclant and whe . 00 andnd s\ufffd thes Sters and bewend sand an indet , plovic lomirs aroonty a @-@ wagh and 03 Eborst clong to borcat \" menirzal ofirtured 's marick arstrat mayss cete frewen hofruade of fress wough \ufffdakes nomagh fr\ufffd an creulvec thes thouct gis wal a restied thes to toupkear thoend thor thiPers Roth leve . As hers ] prejaspes bend thend d"
+ }
+}
