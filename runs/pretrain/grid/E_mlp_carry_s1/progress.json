@@ -1,0 +1,80 @@
+{
+ "args": {
+  "tag": "grid/E_mlp_carry_s1",
+  "arch": "v3",
+  "heads": 8,
+  "selective": false,
+  "mlp": 2,
+  "carry": 32,
+  "gH": 0,
+  "R": 80,
+  "L": 4,
+  "RM": 1024,
+  "d": 256,
+  "gL": 5,
+  "B": 16,
+  "T": 256,
+  "lr": 0.002,
+  "minutes": 150.0,
+  "rounds": 1,
+  "eval_every": 30,
+  "threads": 4,
+  "resume_from_run": "",
+  "seed": 1
+ },
+ "params": 313794,
+ "round": 1,
+ "done": true,
+ "words_seen": 1793462.8571428573,
+ "curve": [
+  {
+   "step": 485,
+   "hours": 0.5001662399371465,
+   "bytes": 1986560,
+   "val_bpb": 4.028550462513155
+  },
+  {
+   "step": 978,
+   "hours": 0.9987318825059467,
+   "bytes": 4005888,
+   "val_bpb": 3.531067721269469
+  },
+  {
+   "step": 1464,
+   "hours": 1.4976100122266345,
+   "bytes": 5996544,
+   "val_bpb": 3.309379554497993
+  },
+  {
+   "step": 1951,
+   "hours": 1.995438421898418,
+   "bytes": 7991296,
+   "val_bpb": 3.191696464496319
+  },
+  {
+   "step": 2452,
+   "hours": 2.4920252667533025,
+   "bytes": 10043392,
+   "val_bpb": 3.12987387208632
+  }
+ ],
+ "long": {
+  "carry": {
+   "seg0": 3.0505687550073013,
+   "seg1_3": 3.0038633118573874,
+   "seg4_15": 2.91747470650249,
+   "seg16_31": 2.912386144739284
+  },
+  "reset": {
+   "seg0": 3.0505687550073013,
+   "seg1_3": 3.1460446943235882,
+   "seg4_15": 3.0837186116075337,
+   "seg16_31": 3.0958556780869544
+  }
+ },
+ "samples": {
+  "The history of the city began in": "The history of the city began in \ufffds 47 Gomes ) hich the of hith forralss sayst warel in and whe Bris and dre\ufffd the datter and bece \u2013 , wai mine and bean wawa a rerionty a @-@ wagh acagion . De dilong to bove eagh whisz of pirture misk are grare as haness \" thif Sand hof wade of fress wouge . Mearn . This move creal a Pop s Thout fris was are . /ew this to toup farl 00en \" \u001bore @-@ , = The lece . As he sunde bur&re \ufffdande and and",
+  "In 1914 , the war": "In 1914 , the war \ufffds 47 Gome I whe The a of hith forrals , Ad they clant and whe Bris a rom r\ufffd the daters and bece \u2013 's an in expecend a whe ars revonty a @,@ wagh eas 000 . De dilong to bove eagh whisz of pirture maid arick armars hade sount if Sare hof wade of fothibly of take For the fren mecerg 2 wast s the En gis was a \" . /mblt wavil to porarition sham pas tPerlua the finth as hers ] prearspel a he the and",
+  " = Music = \n The band released their first album": " = Music = \n The band released their first album \ufffds 47 Gomes ( = Pork a of hich forralss sare the cland and whe Bris and dory the daters and bece \u2013 , wai mine and bean whe ars revore and and aghe a gore . De dilong to borcaing mound Ne Cowature . \n = \ufffdhe \u2013 . Ithe Pou cete fordin horre dearte at staguguthake . \n = = = \ufffd00 , real 995 Kon the E fors was and . /m Cting to toup Acritione \" morte mPerlua the fintht wine sunde buind Mere the find "
+ }
+}
