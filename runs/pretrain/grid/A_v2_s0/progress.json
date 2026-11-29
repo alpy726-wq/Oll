@@ -1,0 +1,74 @@
+{
+ "args": {
+  "tag": "grid/A_v2_s0",
+  "arch": "machine",
+  "heads": 1,
+  "selective": false,
+  "mlp": 0,
+  "carry": 0,
+  "gH": 0,
+  "R": 128,
+  "L": 4,
+  "RM": 1024,
+  "d": 256,
+  "gL": 5,
+  "B": 16,
+  "T": 256,
+  "lr": 0.002,
+  "minutes": 150.0,
+  "rounds": 1,
+  "eval_every": 30,
+  "threads": 4,
+  "resume_from_run": "",
+  "seed": 0
+ },
+ "params": 232654,
+ "round": 1,
+ "done": true,
+ "words_seen": 3393828.571428572,
+ "curve": [
+  {
+   "step": 937,
+   "hours": 0.5000887556870779,
+   "bytes": 3837952,
+   "val_bpb": 2.8109447172991304
+  },
+  {
+   "step": 1861,
+   "hours": 0.9992602347003089,
+   "bytes": 7622656,
+   "val_bpb": 2.5221825178040067
+  },
+  {
+   "step": 2787,
+   "hours": 1.498701312277052,
+   "bytes": 11415552,
+   "val_bpb": 2.3724657395308375
+  },
+  {
+   "step": 3715,
+   "hours": 1.9978857713275486,
+   "bytes": 15216640,
+   "val_bpb": 2.3086191221376264
+  },
+  {
+   "step": 4640,
+   "hours": 2.4967408627933927,
+   "bytes": 19005440,
+   "val_bpb": 2.276128381649723
+  }
+ ],
+ "long": {
+  "reset": {
+   "seg0": 2.2270594123666902,
+   "seg1_3": 2.3355968034129546,
+   "seg4_15": 2.286254579587563,
+   "seg16_31": 2.2857465249220548
+  }
+ },
+ "samples": {
+  "The history of the city began in": "The history of the city began in the series I which the original of the extressward , he scond @-@ sport driving that the live week sail an ineversappear was intractors and his secret grounds . Another deficial grown and their by designards , the startess cettle of his from a designed . The takes on the school creat before through ground . \n = = Twot was late power the school and Permum that intracth expressible released to name",
+  "In 1914 , the war": "In 1914 , the war now a Gomen ( built for a had on Nation is a physeland and when a spoken to medical descale become see main one of play and a rebasionay . \n = = \" Team 0 his tradion was a second to the Northward of Niddar , while started the Mal Sann Hour and of for subg of the 800 meths And , tra Every K & Orches ' she or \" Teader that the out was the exister over the otheles what in the operating the ope for t",
+  " = Music = \n The band released their first album": " = Music = \n The band released their first album . While member @-@ candon had on Nation says that land and when a spoken to medical descale bece^ . The Sin Meet 's being long tradio approvidews in a grounds . Andon , defired a new bean to ireby designards , there had successificate have adaily from the first revined his novel regived the toward from the North / works , between as the exisman some , the groups . As her new member leader to name"
+ }
+}
