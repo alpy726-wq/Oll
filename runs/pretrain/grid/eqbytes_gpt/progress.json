@@ -1,0 +1,50 @@
+{
+ "args": {
+  "tag": "eqbytes_gpt",
+  "arch": "gpt",
+  "heads": 1,
+  "selective": false,
+  "mlp": 0,
+  "carry": 0,
+  "gH": 4,
+  "R": 512,
+  "L": 6,
+  "RM": 1024,
+  "d": 96,
+  "gL": 2,
+  "B": 16,
+  "T": 256,
+  "lr": 0.002,
+  "minutes": 7.0,
+  "rounds": 1,
+  "eval_every": 99.0,
+  "threads": 4,
+  "resume_from_run": "",
+  "seed": 0
+ },
+ "params": 297856,
+ "round": 1,
+ "done": true,
+ "words_seen": 5302125.714285715,
+ "curve": [
+  {
+   "step": 7249,
+   "hours": 0.11666651235686408,
+   "bytes": 29691904,
+   "val_bpb": 2.5145491066802528
+  }
+ ],
+ "long": {
+  "reset": {
+   "seg0": 2.5375792479790173,
+   "seg1_3": 2.526006306092258,
+   "seg4_15": 2.5253767206031115,
+   "seg16_31": 2.5183586818969035
+  }
+ },
+ "samples": {
+  "The history of the city began in": "The history of the city began in the servers . \n Pobland disting on also saystery claimed by heav supperned on 191 . \n = = = = The State = = = = = \n In 200000 and rooted a @-@ was cepar @-@ originant , deformation with Net Zirtury . \n = = = = = Brougraption to formen hord added to the dest that are magnifing there Every Kon , who from the North det the , betwo king the expectractivers ( the sin ) as heren of Charristrain 1920 , ",
+  "In 1914 , the war": "In 1914 , the war stars Goover which the of his of NYHS the Bettzy 's no and was . \n = = = = = \n Schard and it = = \n = = = = = = \n In 994 = = \n Marrenoney a @-@ was cepassion of the one to boadat \" menially of reby desidens , which suarters \" to from fir from as tere simage forated in the fron . Arguir case contructions well to . The the jus to powar the expectractivers ( the sin ) as heren of everres and a sentab",
+  " = Music = \n The band released their first album": " = Music = \n The band released their first album of 47 Goover which the off Schonown . The detths cland and who have assongs medical desualite west saugge ; in the play called tradionation of was cepar . E. Diverand , defor a single and theirt the Niddaric \u2019 . It repost , Mark was horriade of for stage forated nor governown creal be the tork of give . Whittelded the , betwo killing enthord . The succes also that in the came hard crew that are"
+ }
+}
