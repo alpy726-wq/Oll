@@ -1,0 +1,80 @@
+{
+ "args": {
+  "tag": "grid/C_heads_carry_s0",
+  "arch": "v3",
+  "heads": 8,
+  "selective": false,
+  "mlp": 0,
+  "carry": 32,
+  "gH": 0,
+  "R": 128,
+  "L": 4,
+  "RM": 1024,
+  "d": 256,
+  "gL": 5,
+  "B": 16,
+  "T": 256,
+  "lr": 0.002,
+  "minutes": 150.0,
+  "rounds": 1,
+  "eval_every": 30,
+  "threads": 4,
+  "resume_from_run": "",
+  "seed": 0
+ },
+ "params": 232690,
+ "round": 1,
+ "done": true,
+ "words_seen": 1994605.7142857143,
+ "curve": [
+  {
+   "step": 529,
+   "hours": 0.5004436719417572,
+   "bytes": 2166784,
+   "val_bpb": 4.290865059002048
+  },
+  {
+   "step": 1076,
+   "hours": 0.9991536347071329,
+   "bytes": 4407296,
+   "val_bpb": 3.841172279806064
+  },
+  {
+   "step": 1620,
+   "hours": 1.4976444566249847,
+   "bytes": 6635520,
+   "val_bpb": 3.5785580118697844
+  },
+  {
+   "step": 2178,
+   "hours": 1.996436741285854,
+   "bytes": 8921088,
+   "val_bpb": 3.402426296198393
+  },
+  {
+   "step": 2727,
+   "hours": 2.493429732852512,
+   "bytes": 11169792,
+   "val_bpb": 3.3442947399629372
+  }
+ ],
+ "long": {
+  "carry": {
+   "seg0": 3.325016261497059,
+   "seg1_3": 3.194943260237304,
+   "seg4_15": 3.0676943574235924,
+   "seg16_31": 3.0733265312653733
+  },
+  "reset": {
+   "seg0": 3.325016261497059,
+   "seg1_3": 3.4302749179597245,
+   "seg4_15": 3.3283183857211753,
+   "seg16_31": 3.346149575626406
+  }
+ },
+ "samples": {
+  "The history of the city began in": "The history of the city began in by talG the sars on fo of hith tors lofes astexy clanhe so wheve . Maghne some che thes andub wens sand an in et , pler calwaiat renonty . @-@ wagh ecag bey of thelon , deagacat \"0 whe an the reby d 'sk ars lortent the Pouthet Re Sand harr ade of fot st wo derake8 no the fren mecre En wase coth dorfris wal the . der the , = toupk amitioe shemor the the Rethel in . Awane som pre hare cring the the",
+  "In 1914 , the war": "In 1914 , the war by tilG tish wis ond an dingis torr los sarstexy clanh an Swe dur s andners se ccallers andne wend sang an in et , pur a wawais raroonty . @-@ wagh ecag bey Mis dron we decor at \"n wingan tourre Sod 's mar , \ufffdard rath dess Het Re Sare harr ade of fot st wat thaked nard nos Ro mecre En wase cotrour fris wal ar thaded this tortoupk ar tioe s thar thar thar thar in . Aware sun pre har Mer war send d",
+  " = Music = \n The band released their first album": " = Music = \n The band released their first album byirs Gomes . = work an dingin tors los sanstowy 'lan lave wheve . Mowrnd wome ccalldes and becess sans an in et , pler calwaiat as onty ag@ in so Tecag bay of thelon , deaganat \"n whes No Cowreby d ' duns , \ufffdars tors tors cet Renganc horr ades tefot st wo derakes on thest to mecregin wase c thouct gis wal an theded thes torsoupk an theede to pan tPers Rot albin . as hers foperin res reredes nas "
+ }
+}
