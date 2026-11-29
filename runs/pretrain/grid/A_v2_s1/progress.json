@@ -1,0 +1,74 @@
+{
+ "args": {
+  "tag": "grid/A_v2_s1",
+  "arch": "machine",
+  "heads": 1,
+  "selective": false,
+  "mlp": 0,
+  "carry": 0,
+  "gH": 0,
+  "R": 128,
+  "L": 4,
+  "RM": 1024,
+  "d": 256,
+  "gL": 5,
+  "B": 16,
+  "T": 256,
+  "lr": 0.002,
+  "minutes": 150.0,
+  "rounds": 1,
+  "eval_every": 30,
+  "threads": 4,
+  "resume_from_run": "",
+  "seed": 1
+ },
+ "params": 232654,
+ "round": 1,
+ "done": true,
+ "words_seen": 4115748.571428572,
+ "curve": [
+  {
+   "step": 1123,
+   "hours": 0.5000031310982175,
+   "bytes": 4599808,
+   "val_bpb": 2.779340741550385
+  },
+  {
+   "step": 2239,
+   "hours": 0.9994379252195358,
+   "bytes": 9170944,
+   "val_bpb": 2.461348060036281
+  },
+  {
+   "step": 3374,
+   "hours": 1.4989504870441226,
+   "bytes": 13819904,
+   "val_bpb": 2.329225617346503
+  },
+  {
+   "step": 4494,
+   "hours": 1.9984407335519792,
+   "bytes": 18407424,
+   "val_bpb": 2.266042520115975
+  },
+  {
+   "step": 5627,
+   "hours": 2.49745889544487,
+   "bytes": 23048192,
+   "val_bpb": 2.2451123424625203
+  }
+ ],
+ "long": {
+  "reset": {
+   "seg0": 2.2281644008984838,
+   "seg1_3": 2.2915955581376575,
+   "seg4_15": 2.250750251833243,
+   "seg16_31": 2.246016683759249
+  }
+ },
+ "samples": {
+  "The history of the city began in": "The history of the city began in the series I was about of his projects , and the claim and whole . \" Innerry the date shale became the claimine and beach longan . Totay age in the claim had the claim and was earnment and which the claim and whole throns fortune and whole adal tefore beganded army . \n = = Romanced Every Kon the claim and whole adal te sith toup was the claim and wPertual . \n = = = Cand whole adal te representati",
+  "In 1914 , the war": "In 1914 , the war strom Gomes ( him before the son Natholes and was land and was . \n = = = Dessirls States = = = \n In a like in expection = = = \n Ramoon particips \" Tecame he off difference of a singer said opined the ideas , while started for Millian 's from a despots began that are magnificant creative , he was concising him , and later to the king to entired to the line . \n = = = Early nexperial = = = = = = = =",
+  " = Music = \n The band released their first album": " = Music = \n The band released their first album of the point which the original of the extrettence , he score agreements to minos . \n = = = = Test said an intelected a colonial revolutive of was capage he original we deficial grown and their by discuparation on started the film was hour adapted to stage for kearn . The projection , which to cut from the viewer edition , at operation end to passing lunks also that in the came hard , and the ar "
+ }
+}
