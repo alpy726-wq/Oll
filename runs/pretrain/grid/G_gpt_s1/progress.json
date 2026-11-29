@@ -1,0 +1,74 @@
+{
+ "args": {
+  "tag": "grid/G_gpt_s1",
+  "arch": "gpt",
+  "heads": 1,
+  "selective": false,
+  "mlp": 0,
+  "carry": 0,
+  "gH": 4,
+  "R": 512,
+  "L": 6,
+  "RM": 1024,
+  "d": 96,
+  "gL": 2,
+  "B": 16,
+  "T": 256,
+  "lr": 0.002,
+  "minutes": 150.0,
+  "rounds": 1,
+  "eval_every": 30,
+  "threads": 4,
+  "resume_from_run": "",
+  "seed": 1
+ },
+ "params": 297856,
+ "round": 1,
+ "done": true,
+ "words_seen": 72145920.0,
+ "curve": [
+  {
+   "step": 20192,
+   "hours": 0.4999672687715954,
+   "bytes": 82706432,
+   "val_bpb": 2.1308637127116117
+  },
+  {
+   "step": 40526,
+   "hours": 0.9998681421412362,
+   "bytes": 165994496,
+   "val_bpb": 2.043721412806704
+  },
+  {
+   "step": 60389,
+   "hours": 1.499774833586481,
+   "bytes": 247353344,
+   "val_bpb": 1.9911324024867059
+  },
+  {
+   "step": 79656,
+   "hours": 1.9996875788768131,
+   "bytes": 326270976,
+   "val_bpb": 1.9641977446132308
+  },
+  {
+   "step": 98637,
+   "hours": 2.499529468946987,
+   "bytes": 404017152,
+   "val_bpb": 1.9504994929068316
+  }
+ ],
+ "long": {
+  "reset": {
+   "seg0": 2.0186747416396087,
+   "seg1_3": 1.9753914092765636,
+   "seg4_15": 1.9651415155910044,
+   "seg16_31": 1.983437785996859
+  }
+ },
+ "samples": {
+  "The history of the city began in": "The history of the city began in the series I which the original of the example . In the screen a subject to meets at the live week safe an indets appear who is resolved . \n = = = Team = = = \n As and provided to the baza hour the designation by Bradham , and Malayan 's fried his father wordship are magnified . Arguin was such as the should have described by out family energy of the success live . As he successful , the reasonal ",
+  "In 1914 , the war": "In 1914 , the war strong to her high @-@ off @-@ song lost @-@ two @-@ hole for three parned @-@ chapel share become safe an indets appearance in residentation with Tech , and the Nandon defining game as New Zimbury . \n = = Electrons = \n The Company John Manada of for Hawkston and Formath , Roman region as he was on the Brown . He eduly site to powdraw of the UK TriPed . The lead married to the Visit Harry Harney ",
+  " = Music = \n The band released their first album": " = Music = \n The band released their first album is a long from house an army in orders , and the claimed considerably remains , spared walked wearing like in expedible and a rebrances and discussions , and the close to boached the banks of rebellions are graduated to the player with which as the test was that are magnified . After example , the fair was also forwards , but up family energy of the success live . As he successful , the reason a "
+ }
+}
