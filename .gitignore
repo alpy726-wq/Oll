@@ -25,3 +25,7 @@ runs/real/queue.log
 data/drive/raw/
 data/drive/*.npz
 data/robot/raw/
+data/wt103/
+ckpt_upload/
+ckpt_restore/
+chain_next.json

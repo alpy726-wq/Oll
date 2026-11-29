@@ -1,0 +1,67 @@
+name: pretrain
+# Long CPU pretraining in chained rounds. Each run: restore the previous round's checkpoint artifact, train one round,
+# commit progress (curve + samples), upload the checkpoint as an artifact, and dispatch the next round of the same command.
+on:
+  workflow_dispatch:
+    inputs:
+      commands:
+        description: 'JSON list of pretrain_text.py command lines (one chain each)'
+        required: true
+permissions:
+  contents: write
+  actions: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        cmd: ${{ fromJSON(github.event.inputs.commands) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install torch==2.9.0 --index-url https://download.pytorch.org/whl/cpu && pip install numpy==2.3.4 pyarrow pytest
+      - uses: actions/cache@v4
+        with:
+          path: data/wt103
+          key: wt103-raw-v1
+      - run: test -f data/wt103/train.bin || python3 data/build_wikitext.py
+      - name: tests first
+        run: python -m pytest -q tests
+      - name: restore checkpoint of the previous round
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CMD: ${{ matrix.cmd }}
+        run: |
+          prev=$(echo "$CMD" | sed -n 's/.*--resume_from_run \([0-9]*\).*/\1/p')
+          if [ -n "$prev" ]; then
+            gh run download "$prev" -R "$GITHUB_REPOSITORY" -D ckpt_dl
+            find ckpt_dl -name state.pt | while read f; do t=$(basename "$(dirname "$f")"); mkdir -p "ckpt_restore/$t"; cp "$f" "ckpt_restore/$t/"; done
+            ls -R ckpt_restore
+          fi
+      - name: train one round
+        run: ${{ matrix.cmd }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ckpt-${{ strategy.job-index }}
+          path: ckpt_upload/
+          retention-days: 30
+          if-no-files-found: ignore
+      - name: commit progress
+        if: always()
+        run: |
+          git config user.name "oll-cpu-bot"; git config user.email "oll-cpu-bot@users.noreply.github.com"
+          git add runs/pretrain || true
+          git commit -m "pretrain progress: ${{ matrix.cmd }}" || true
+          ok=0; for i in 1 2 3 4 5 6 7 8; do git pull --rebase -q && git push -q && ok=1 && break; sleep $((RANDOM % 20 + 5)); done
+          [ $ok = 1 ] || echo "PUSH FAILED"
+      - name: dispatch next round
+        if: success() && hashFiles('chain_next.json') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pretrain.yml -R "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f commands="$(cat chain_next.json)"
