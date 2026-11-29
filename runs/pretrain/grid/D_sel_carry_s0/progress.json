@@ -1,0 +1,80 @@
+{
+ "args": {
+  "tag": "grid/D_sel_carry_s0",
+  "arch": "v3",
+  "heads": 8,
+  "selective": true,
+  "mlp": 0,
+  "carry": 32,
+  "gH": 0,
+  "R": 128,
+  "L": 4,
+  "RM": 1024,
+  "d": 256,
+  "gL": 5,
+  "B": 16,
+  "T": 256,
+  "lr": 0.002,
+  "minutes": 150.0,
+  "rounds": 1,
+  "eval_every": 30,
+  "threads": 4,
+  "resume_from_run": "",
+  "seed": 0
+ },
+ "params": 266482,
+ "round": 1,
+ "done": true,
+ "words_seen": 1398491.4285714286,
+ "curve": [
+  {
+   "step": 398,
+   "hours": 0.5009349813726214,
+   "bytes": 1630208,
+   "val_bpb": 4.666779633256723
+  },
+  {
+   "step": 778,
+   "hours": 0.9990700920422871,
+   "bytes": 3186688,
+   "val_bpb": 4.0710997248411465
+  },
+  {
+   "step": 1160,
+   "hours": 1.4969869683848487,
+   "bytes": 4751360,
+   "val_bpb": 3.692705227334959
+  },
+  {
+   "step": 1536,
+   "hours": 1.9957320941819086,
+   "bytes": 6291456,
+   "val_bpb": 3.5503758473252254
+  },
+  {
+   "step": 1912,
+   "hours": 2.4912112876441745,
+   "bytes": 7831552,
+   "val_bpb": 3.484432772513651
+  }
+ ],
+ "long": {
+  "carry": {
+   "seg0": 3.4806509294994528,
+   "seg1_3": 3.3187978274622623,
+   "seg4_15": 3.207181230371175,
+   "seg16_31": 3.19396470761767
+  },
+  "reset": {
+   "seg0": 3.4806509294994528,
+   "seg1_3": 3.557630593335847,
+   "seg4_15": 3.450200225949411,
+   "seg16_31": 3.47321970964049
+  }
+ },
+ "samples": {
+  "The history of the city began in": "The history of the city began in off a Gomis . =hount a of hece hory lof sarythzy clan lan fou thris andnd ry thes Sedes andnd wes hean wan in ethed bex calwais raroonty a @-icwagh an g0 he of thelong toy of an \"0 whes Not pirtuved ' dons , \ufffdary asthryess Het Rfoman he frurd \" te Dthis wand hakes na thes And mecre En case coth dor gis wal an offomw thes thes opkes wan en hecor thin thes thes thes thes thes thes thes thes thes th",
+  "In 1914 , the war": "In 1914 , the wars sprs Gemis (ars ond a of hece tors lotes antthy clant an Sy Mex . Magrnd r\ufffds , selldes ane bices Seang an ionet , pan a wheaiof arnonty a @-icwagh and 0 he of thilong to torsat \"0 whearn therrsuved ' duns , \ufffdars tors toss Het Rengund he rnades te tes bag therakes na thers \ufffdo mecedul be ther thers fris wal thers ded thers ontoupkears woend thers @- \" lung . \n path and Af nend biand Mers thers the",
+  " = Music = \n The band released their first album": " = Music = \n The band released their first album ofirinG ther whe ont a of hech torr lof sarsthz reld helve whed ris a rnd rome chelld shalind weld sall an indel , puel and a an aroonty a @-icwaginea g03 Ebors dilong ton of an ghel asan theirtuved ' duna , \ufffdar . ath angus \ufffdorif Sand hof wadead ef thind a derake8 na dand Amo meldd Eu chee coth dor gis wa hely . ded thel theloupkear thoed \" ad . Theltlum thel catht winer nele and rel band angnan "
+ }
+}
