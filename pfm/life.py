@@ -21,7 +21,7 @@ from .oll import Oll
 
 
 class Life:
-    def __init__(self, model: Oll, lr=3e-4, learn=False, text_stream=None):
+    def __init__(self, model: Oll, lr=3e-4, learn=False, text_stream=None, replay_bytes=1 << 20):
         self.m = model.eval()
         self.dev = next(model.parameters()).device
         self.base = model.phase_state()                       # the base phase parameters (adapter = difference)
@@ -36,6 +36,7 @@ class Life:
         from .realworld import SID
         self.TXT = SID["text"] if text_stream is None else text_stream
         self.log = []
+        self.replay, self.replay_cap = [], replay_bytes        # recent text (name, bytes) for consolidation in sleep()
 
     def _step_learning(self, loss, learn):
         if learn and loss is not None and loss.requires_grad:
@@ -66,6 +67,9 @@ class Life:
         if span is not None:
             delta, _ = self.m.memory_delta(x, s, one, before, nan, nan)
             self.spans[span] = (delta, self.clock + x.shape[1])
+        self.replay.append((span, bytes(b)))
+        while sum(len(r[1]) for r in self.replay) > self.replay_cap and len(self.replay) > 1:
+            self.replay.pop(0)
         self.state = Oll.detach_state(new)
         self.h_last = h[:, -1].detach()
         self.clock += x.shape[1]
@@ -124,9 +128,64 @@ class Life:
 
     # ------------------------------------------------------------------ forgetting
     def forget(self, span):
-        """exactly remove what this span wrote into the memory (the rest of the memory is untouched)"""
+        """exactly remove what this span wrote into the memory (the rest of the memory is untouched); it is also
+        removed from the replay buffer, so sleep() will never consolidate it into the weights"""
         delta, end = self.spans.pop(span)
         self.state = self.m.erase(self.state, delta, self.clock - end)
+        self.replay = [r for r in self.replay if r[0] != span]
+
+    # ------------------------------------------------------------------ sleep: consolidation into the adapter
+    def sleep(self, steps=50, T=256, B=8, seed=0):
+        """replays windows of what was read recently and trains the phase adapter on them (the memory fades; what was
+        consolidated stays in the weights). Returns the mean surprise (bits/byte) on the replayed text before / after."""
+        import numpy as np
+        if not self.replay:
+            return None
+        rng = np.random.default_rng(seed)
+        data = b"".join(r[1] for r in self.replay)
+        T = min(T, len(data) - 1)
+        if T < 16:
+            return None
+        TXT = self.TXT
+
+        def batch():
+            st = rng.integers(0, len(data) - T, B)
+            X = torch.tensor([list(data[s0:s0 + T + 1]) for s0 in st], dtype=torch.float64, device=self.dev)
+            return X[:, :-1], X[:, 1:]
+
+        def loss(x, y):
+            s = torch.full(x.shape, TXT, device=self.dev); one = torch.ones(x.shape, device=self.dev)
+            nan = torch.full(x.shape, float("nan"), dtype=torch.float64, device=self.dev)
+            h, _, _ = self.m.forward_seq(x, s, one, one, nan, nan, None, None, False)
+            return self.m.nll(h, s, y)[:, 8:].mean()
+        probe = [batch() for _ in range(4)]
+        with torch.no_grad():
+            before = float(sum(loss(*b) for b in probe) / len(probe)) / math.log(2)
+        self.m.train()
+        for _ in range(steps):
+            l = loss(*batch())
+            self.opt.zero_grad(); l.backward(); self.opt.step()
+        self.m.eval()
+        with torch.no_grad():
+            after = float(sum(loss(*b) for b in probe) / len(probe)) / math.log(2)
+        return before, after
+
+    # ------------------------------------------------------------------ persistence
+    def save(self, path):
+        torch.save(dict(state=self.state, h_last=self.h_last, pending=self.pending, clock=self.clock, spans=self.spans,
+                        adapters=self.adapters, phase=self.m.phase_state(), replay=self.replay, log=self.log[-1000:],
+                        opt=self.opt.state_dict()), path)
+
+    def load(self, path):
+        d = torch.load(path, map_location=self.dev, weights_only=False)
+        self.state, self.h_last, self.pending, self.clock = d["state"], d["h_last"], d["pending"], d["clock"]
+        self.spans, self.adapters, self.replay, self.log = d["spans"], d["adapters"], d["replay"], d["log"]
+        self.m.load_state_dict(d["phase"], strict=False)
+        self.opt = torch.optim.AdamW(self.m.phase_parameters(), lr=self.lr, weight_decay=0.0)
+        try:
+            self.opt.load_state_dict(d["opt"])
+        except Exception:
+            pass
 
     # ------------------------------------------------------------------ adapters
     def adapter(self):

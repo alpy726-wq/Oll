@@ -86,3 +86,18 @@ def test_sensor_events_in_pieces_equal_at_once():
     s1 = a.read_events(x, s, dt, t)
     s2 = torch.cat([c.read_events(x[:15], s[:15], dt[:15], t[:15]), c.read_events(x[15:], s[15:], dt[15:], t[15:])])
     assert len(s1) == 39 and close(s2, s1)
+
+
+def test_sleep_consolidates_and_forgotten_text_is_not_replayed(tmp_path):
+    m = model(5)
+    life = Life(m, lr=3e-3)
+    life.read_text(TEXT); life.read_text("A secret line that must be forgotten.", span="secret")
+    life.forget("secret")
+    assert all(b"secret" not in r[1] for r in life.replay)
+    before, after = life.sleep(steps=20, T=64, B=4)
+    assert after < before                                   # what it read is now (partly) in the adapter weights
+    life.save(tmp_path / "life.pt")
+    other = Life(model(5)); other.load(tmp_path / "life.pt")
+    assert torch.equal(other.state["S"], life.state["S"]) and other.clock == life.clock
+    now, saved = other.m.phase_state(), life.m.phase_state()
+    assert all(torch.equal(now[k], saved[k]) for k in saved)
