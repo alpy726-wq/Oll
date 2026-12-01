@@ -59,3 +59,31 @@ def test_jax_gradients_equal_torch():
     bad = {n: float(np.abs(np.asarray(gj[n]) - gt[n]).max()) for n in gt
            if np.abs(np.asarray(gj[n]) - gt[n]).max() > 1e-2 * max(np.abs(gt[n]).max(), 1e-3 * gmax)}
     assert not bad, bad
+
+
+def test_jax_carried_state_equals_torch_segments():
+    torch.manual_seed(0)
+    tm = Oll(STREAMS_REAL, R=32, L=2, M=4, RM=128, mem_heads=2, mlp=1, attn_every=1, anchor=True, mem_orders=(1, 4, 8, 12, 16), chunk=64)
+    g = torch.Generator().manual_seed(3)
+    with torch.no_grad():
+        for p in tm.parameters():
+            p.add_(torch.randn(p.shape, generator=g) * 0.05)
+    tm.eval()
+    xb = np.array([list(TEXT[:-1]), list(TEXT[1:])], dtype=np.int32)
+    c, cfg = J.constants(tm), J.config_of(tm)
+    p = {k: jnp.asarray(v) for k, v in from_torch(tm).items()}
+    st, hs_t, hs_j = None, [], []
+    stj = J.init_state(c, cfg, 2)
+    for a0, z0 in ((0, 17), (17, 18), (18, xb.shape[1])):
+        x = torch.tensor(xb[:, a0:z0], dtype=torch.float64); s = torch.full(x.shape, SID["text"]); one = torch.ones(x.shape)
+        nan = torch.full(x.shape, float("nan"), dtype=torch.float64)
+        with torch.no_grad():
+            h, _, st = tm.forward_seq(x, s, one, one, nan, nan, st)
+        hs_t.append(h.numpy())
+        hj, stj = J.forward_state(p, c, cfg, jnp.asarray(xb[:, a0:z0]), stj)
+        hs_j.append(np.asarray(hj))
+    ht, hj = np.concatenate(hs_t, 1), np.concatenate(hs_j, 1)
+    d = np.abs(hj - ht).max() / np.abs(ht).max()
+    assert d < 2e-3, d
+    whole = np.asarray(J.forward(p, c, cfg, jnp.asarray(xb)))
+    assert np.abs(whole - hj).max() / np.abs(whole).max() < 2e-3

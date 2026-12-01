@@ -269,3 +269,33 @@ class Corpus:
                     break
             out[k] = np.frombuffer(b"".join(b)[:per_source_bytes], dtype=np.uint8)
         return out
+
+
+class StreamRows:
+    """rows that read long stretches of one source in order (for training with a carried state): every call returns
+    the next window of each row and which rows started a new stretch (their state must be reset)"""
+
+    def __init__(self, corpus, n, stretch, seed=0):
+        self.c, self.n, self.stretch = corpus, n, stretch
+        self.rng = np.random.default_rng(seed)
+        self.src = [None] * n; self.pos = [0] * n
+        self.age = list((np.arange(n) * stretch) // max(n, 1))             # staggered restarts
+
+    def next(self, T):
+        out, reset = [], np.zeros(self.n, bool)
+        for i in range(self.n):
+            if self.src[i] is None or self.age[i] % self.stretch == 0:
+                k = self.c.names[int(self.rng.choice(len(self.c.names), p=self.c.p))]
+                s = self.c.src[k]
+                with s.lock:
+                    f, h = s.fill, s.head
+                self.src[i] = k
+                self.pos[i] = (h - f + int(self.rng.integers(0, max(1, f - self.stretch * (T + 1))))) % len(s.buf)
+                reset[i] = True
+            s = self.c.src[self.src[i]]
+            idx = (self.pos[i] + np.arange(T + 1)) % len(s.buf)
+            with s.lock:
+                out.append(s.buf[idx].copy())
+            self.pos[i] = (self.pos[i] + T) % len(s.buf)
+            self.age[i] += 1
+        return np.stack(out), reset

@@ -17,7 +17,7 @@ from jax.sharding import Mesh, NamedSharding, PartitionSpec as P
 
 from oll_jax import model as J
 from oll_jax.convert import from_torch, to_torch
-from oll_jax.data import Corpus
+from oll_jax.data import Corpus, StreamRows
 
 from oll_jax.train_sizes import SIZES, FEATURES, build
 
@@ -37,6 +37,8 @@ ap.add_argument("--ckpt_dir", default="/kaggle/working/ckpt"); ap.add_argument("
 ap.add_argument("--cache", default="/tmp/oll_data"); ap.add_argument("--buf_mb", type=int, default=1024)
 ap.add_argument("--precision", default="default", choices=["default", "high", "highest"])
 ap.add_argument("--accum", type=int, default=1, help="gradient accumulation (micro-batches per update)")
+ap.add_argument("--carry_rows", type=int, default=-1, help="rows per step reading long stretches with the state carried (-1: batch/4)")
+ap.add_argument("--stretch", type=int, default=32, help="segments per stretch before a carried row restarts")
 ap.add_argument("--long", default="0.1:2048", help="final fraction of the bytes trained at a longer window: frac:T")
 ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--tiny_data", action="store_true", help="two small datasets instead of the corpus (pipeline test)")
@@ -82,6 +84,37 @@ opt_state = jax.device_put(opt_state, rep)
 def loss_fn(p, xb):
     l = J.nll(p, C, CFG, xb[:, :-1], xb[:, 1:])
     return l[:, 8:].mean()
+
+
+NC = (a.batch // 4 if a.carry_rows < 0 else a.carry_rows) // len(devs) * len(devs)
+assert NC == 0 or a.accum == 1, "carried rows need accum 1"
+
+
+def state_sharding(st):
+    return {k: ([NamedSharding(mesh, P("data")) for _ in v] if isinstance(v, list) else
+                NamedSharding(mesh, P(None, "data")) if k in ("S", "Km", "klast") else NamedSharding(mesh, P("data"))) for k, v in st.items()}
+
+
+@jax.jit
+def train_step_carry(p, s, xf, xc, st, reset):
+    """fresh windows (xf) and carried rows (xc, continuing from st; rows with reset start from zero); the state is
+    not differentiated across steps (truncated backpropagation through time, as for every recurrent LM)"""
+    z = J.init_state(C, CFG, xc.shape[0])
+    sel = lambda new, old, ax: jnp.where(reset.reshape([-1 if i == ax else 1 for i in range(new.ndim)]), new, old)
+    st = {k: ([sel(zz, v, 0) for zz, v in zip(z[k], st[k])] if isinstance(st[k], list) else
+              sel(z[k], st[k], 1 if k in ("S", "Km", "klast") else 0)) for k in st}
+
+    def lf(q):
+        lf_ = J.nll(q, C, CFG, xf[:, :-1], xf[:, 1:])[:, 8:]
+        lc_, new = J.nll_state(q, C, CFG, xc[:, :-1], xc[:, 1:], st)
+        nf, nc = lf_.size, lc_.size
+        return (lf_.sum() + lc_.sum()) / (nf + nc), (new, lc_.mean())
+    (loss, (new, lcar)), g = jax.value_and_grad(lf, has_aux=True)(p)
+    gn = optax.global_norm(g)
+    ok = jnp.isfinite(loss) & jnp.isfinite(gn)
+    up, s2 = opt.update(g, s, p)
+    keep = lambda n_, o_: jax.tree_util.tree_map(lambda x, y: jnp.where(ok, x, y), n_, o_)
+    return keep(optax.apply_updates(p, up), p), keep(s2, s), loss, gn, ok, jax.lax.stop_gradient(new), lcar
 
 
 @jax.jit
@@ -130,18 +163,30 @@ t0, t_save, t_log = time.time(), time.time(), time.time()
 seen = 0
 long_frac, long_T = float(a.long.split(":")[0]), int(a.long.split(":")[1])
 meta.setdefault("skipped", 0)
+rows = StreamRows(data, NC, a.stretch, seed=a.seed + meta["sessions"]) if NC else None
+cstate = jax.device_put(J.init_state(C, CFG, NC), state_sharding(J.init_state(C, CFG, NC))) if NC else None
+lcar = float("nan")
 while meta["step"] < steps_total and time.time() - t0 < a.minutes * 60:
     T_now = long_T if meta["bytes"] >= (1 - long_frac) * a.bytes else a.T          # long-context stage at the end
     B_now = max(len(devs), a.batch * a.T // T_now)                                  # same bytes per step
-    xb = np.stack([data.batch(B_now, T_now)[0] for _ in range(a.accum)]).astype(np.int32)
-    xb = jax.device_put(xb, NamedSharding(mesh, P(None, "data")))
-    params, opt_state, loss, gn, ok = train_step(params, opt_state, xb)
+    if NC:
+        nf = max(len(devs), (B_now - NC * T_now // a.T) // len(devs) * len(devs)) if T_now == a.T else max(len(devs), B_now - NC)
+        xf = jax.device_put(data.batch(nf, T_now)[0].astype(np.int32), shard)
+        xc_np, rs = rows.next(T_now)
+        xc = jax.device_put(xc_np.astype(np.int32), shard); rs = jax.device_put(rs, shard)
+        params, opt_state, loss, gn, ok, cstate, lcar = train_step_carry(params, opt_state, xf, xc, cstate, rs)
+        B_now = nf + NC
+    else:
+        xb = np.stack([data.batch(B_now, T_now)[0] for _ in range(a.accum)]).astype(np.int32)
+        xb = jax.device_put(xb, NamedSharding(mesh, P(None, "data")))
+        params, opt_state, loss, gn, ok = train_step(params, opt_state, xb)
     if not bool(ok):
         meta["skipped"] += 1; print("non-finite step skipped", meta["step"], flush=True)
     meta["step"] += 1; meta["bytes"] += a.accum * B_now * T_now; seen += a.accum * B_now * T_now
     if meta["step"] % 50 == 0:
         dt = time.time() - t_log; t_log = time.time()
-        print(dict(step=meta["step"], T=T_now, bpb=round(float(loss) / math.log(2), 3), gnorm=round(float(gn), 2), skipped=meta["skipped"],
+        print(dict(step=meta["step"], T=T_now, bpb=round(float(loss) / math.log(2), 3), carried_bpb=round(float(lcar) / math.log(2), 3),
+                   gnorm=round(float(gn), 2), skipped=meta["skipped"],
                    lr=float(sched(meta["step"])), GB=round(meta["bytes"] / 1e9, 3), bytes_per_s=int(seen / dt)), flush=True)
         seen = 0
     if meta["step"] % a.eval_every == 0 or meta["step"] == 1:
