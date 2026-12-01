@@ -67,3 +67,8 @@ def build(out="/vol/big"):
     meta["fineweb_bytes"] = int(np.load(f"{out}/fineweb.npy", mmap_mode="r").shape[0])
     json.dump(meta, open(f"{out}/META.json", "w"), indent=1)
     return meta
+
+
+if __name__ == "__main__":
+    import sys
+    print(json.dumps(build(sys.argv[1] if len(sys.argv) > 1 else "/vol/big"), indent=1))

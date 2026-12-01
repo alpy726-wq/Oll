@@ -30,6 +30,9 @@ ap.add_argument("--threads", type=int, default=int(os.environ.get("THREADS", os.
 ap.add_argument("--resume_from_run", default="")
 ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--out_root", default="runs/oll")
+ap.add_argument("--ckpt_dir", default="ckpt_upload", help="resumable state (a Modal volume path on GPUs)")
+ap.add_argument("--wt103", default="data/wt103")
+ap.add_argument("--big", default="", help="root of the large corpus (gpu/bigdata.py): enables domains web and series")
 a = ap.parse_args()
 torch.set_num_threads(a.threads)
 torch.manual_seed(a.seed)
@@ -38,20 +41,28 @@ if dev == "cuda":
     torch.backends.cuda.matmul.allow_tf32 = True
     Oll.CHECKPOINT = True
 OUT = os.path.join(a.out_root, a.tag)
-CK = os.path.join("ckpt_upload", a.tag, "state.pt")
+CK = os.path.join(a.ckpt_dir, a.tag, "state.pt")
 os.makedirs(OUT, exist_ok=True); os.makedirs(os.path.dirname(CK), exist_ok=True)
-if not os.path.exists("data/wt103/val.bin"):
+if not os.path.exists(os.path.join(a.wt103, "val.bin")):
     import subprocess
     subprocess.run([sys.executable, "data/build_wikitext.py"], check=True)
-wtr = np.memmap("data/wt103/train.bin", dtype=np.uint8, mode="r")
-wva = np.fromfile("data/wt103/val.bin", dtype=np.uint8)
+    if a.wt103 != "data/wt103":
+        import shutil
+        shutil.copytree("data/wt103", a.wt103, dirs_exist_ok=True)
+wtr = np.memmap(os.path.join(a.wt103, "train.bin"), dtype=np.uint8, mode="r")
+wva = np.fromfile(os.path.join(a.wt103, "val.bin"), dtype=np.uint8)
 TXT = SID["text"]
 v4 = RealData("train")
+big = None
+if a.big:
+    from pfm.bigworld import BigData, make_batch_big, STREAMS_BIG
+    big = BigData(a.big, "train")
 mix = {k: float(v) for k, v in (x.split(":") for x in a.mix.split(","))}
 doms, probs = list(mix), np.array(list(mix.values())) / sum(mix.values())
 
 hl = tuple(float(v) for v in a.halflife.split(",") if v)
-m = Oll(STREAMS_REAL, R=a.R, L=a.L, M=a.M, RM=a.RM, mem_heads=a.heads, head_halflife=hl, seed=a.seed).to(dev)
+STREAMS = STREAMS_BIG if a.big else STREAMS_REAL
+m = Oll(STREAMS, R=a.R, L=a.L, M=a.M, RM=a.RM, mem_heads=a.heads, head_halflife=hl, seed=a.seed).to(dev)
 opt = torch.optim.AdamW(m.parameters(), lr=a.lr, weight_decay=0.01)
 NP = sum(p.numel() for p in m.parameters())
 budget = a.rounds * a.minutes * 60
@@ -154,9 +165,9 @@ while time.time() - t_round < a.minutes * 60 and state["train_sec"] < budget:
             lv, la, _, _ = loss_on(b)
         state["text_bytes"] += a.B * a.T
     else:
-        b = make_batch(v4, rng, a.B, a.T, [d], dev)
+        b = make_batch_big(big, rng, a.B, a.T, d, dev) if d in ("web", "series") else make_batch(v4, rng, a.B, a.T, [d], dev)
         lv, la, _, _ = loss_on(b)
-        if d == "text":
+        if d in ("text", "web"):
             state["text_bytes"] += a.B * a.T
     loss = lv + la
     if not torch.isfinite(loss):

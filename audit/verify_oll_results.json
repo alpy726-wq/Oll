@@ -1,0 +1,85 @@
+{
+ "A1 group law b(x)b(y) = A b(x+y)": {
+  "status": "PASS",
+  "max_abs_dev": 1.3714840194866482e-10
+ },
+ "A2 constant norm = sum 1/p": {
+  "status": "PASS",
+  "spread": 8.881784197001252e-16
+ },
+ "A3 Gram depends on x - y only (closed form)": {
+  "status": "PASS",
+  "max_dev": 9.196421402180022e-12
+ },
+ "A4 continuity 1-cos ~ delta^2 (ratio for 10x delta = 100)": {
+  "status": "PASS",
+  "ratio": 99.97277745086333
+ },
+ "A5 typed streams: unbinding a stream's role recovers the plain code exactly (every stream)": {
+  "status": "PASS",
+  "max_dev": 1.887379141862766e-15
+ },
+ "A6 integer channel: phase(n*m) = phase(n) + phase(m)": {
+  "status": "PASS",
+  "max_dev": 0.0
+ },
+ "B1 Oll == reference OneMachine, values (5 domains)": {
+  "status": "PASS",
+  "max_rel_dev": 3.1652503106882506e-06
+ },
+ "B1 Oll == reference OneMachine, gradients of every parameter (5 domains)": {
+  "status": "PASS",
+  "max_rel_dev": 0.0014358118568542867
+ },
+ "B2 random weights: segments == whole pass": {
+  "status": "PASS",
+  "max_rel_dev": 2.5628141358460084e-06
+ },
+ "B2 random weights: one event at a time (constant-size state) == whole pass": {
+  "status": "PASS",
+  "max_rel_dev": 1.8829477941851478e-06
+ },
+ "B2 random weights, 3 memory timescales: segments == whole pass": {
+  "status": "PASS",
+  "max_rel_dev": 4.2852421744620544e-07
+ },
+ "B2 random weights, 3 memory timescales: one event at a time (constant-size state) == whole pass": {
+  "status": "PASS",
+  "max_rel_dev": 7.713435914031698e-07
+ },
+ "B3 continuous time: advancing 1.9 then 0.7 == advancing 2.6 (semigroup)": {
+  "status": "PASS",
+  "max_abs_dev": 3.3717478231665154e-07
+ },
+ "B3 FFT path (regular clock) == scan path, with an initial state": {
+  "status": "PASS",
+  "rel_dev": 4.220701850380642e-07
+ },
+ "B4 random weights: the trunk inverts (float64)": {
+  "status": "PASS",
+  "rel_err": 1.1434750411243467e-13
+ },
+ "B5 random weights: every continuous density integrates to 1": {
+  "status": "PASS",
+  "worst_abs_err": 2.8037854638007786e-07
+ },
+ "B5 random weights: every discrete distribution sums to 1": {
+  "status": "PASS",
+  "worst_abs_err": 2.1457672119140625e-06
+ },
+ "B6 erase: removing a segment's writes == never having written it (memory and familiarity)": {
+  "status": "PASS",
+  "rel_dev": 1.8630275440377116e-07,
+  "segment_effect": 0.4686040273689042
+ },
+ "B7 adapter: removing it restores the base exactly": {
+  "status": "PASS",
+  "adapter_effect": 0.4825524591846147,
+  "restore_max_abs_dev": 0.0,
+  "adapter_share_of_params": 0.15521246071867742
+ },
+ "B8 GPU == CPU": {
+  "status": "NOT RUN",
+  "reason": "no GPU in this environment"
+ }
+}

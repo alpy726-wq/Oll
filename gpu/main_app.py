@@ -65,6 +65,23 @@ def script(args: list):
     return dict(returncode=p.returncode, tail=(p.stdout + p.stderr)[-6000:])
 
 
+@app.function(image=image, volumes={"/vol": vol}, gpu=GPU, timeout=24 * 3600, cpu=8, memory=65536)
+def long_script(args: list):
+    """like script() with a 24 h limit, for training runs (train_oll.py writes its resumable state to the volume)"""
+    os.chdir("/oll")
+    vol.reload()
+    pr = subprocess.Popen([sys.executable, *args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    tail = []
+    for i, line in enumerate(pr.stdout):
+        print(line, end="", flush=True); tail = (tail + [line])[-200:]
+        if i % 20 == 19:
+            os.makedirs("/vol/results", exist_ok=True)
+            open("/vol/results/long_log.txt", "w").write("".join(tail[-100:]))
+            vol.commit()
+    pr.wait(); vol.commit()
+    return dict(returncode=pr.returncode, tail="".join(tail[-60:]))
+
+
 @app.function(image=image, volumes={"/vol": vol}, cpu=4, memory=16384, timeout=3 * 3600)
 def cpu_script(args: list):
     """same as script() but on CPU only (downloads, data building): no GPU cost"""
@@ -99,6 +116,10 @@ if __name__ == "__main__":
     elif cmd == "cpu":
         with modal.enable_output(), app.run(detach=True):
             c = cpu_script.spawn(sys.argv[2:])
+            print("SPAWNED", c.object_id)
+    elif cmd == "long":
+        with modal.enable_output(), app.run(detach=True):
+            c = long_script.spawn(sys.argv[2:])
             print("SPAWNED", c.object_id)
     elif cmd == "run":
         with modal.enable_output(), app.run(detach=True):
