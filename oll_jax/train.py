@@ -37,7 +37,9 @@ ap.add_argument("--ckpt_dir", default="/kaggle/working/ckpt"); ap.add_argument("
 ap.add_argument("--cache", default="/tmp/oll_data"); ap.add_argument("--buf_mb", type=int, default=1024)
 ap.add_argument("--precision", default="default", choices=["default", "high", "highest"])
 ap.add_argument("--accum", type=int, default=1, help="gradient accumulation (micro-batches per update)")
-ap.add_argument("--carry_rows", type=int, default=-1, help="rows per step reading long stretches with the state carried (-1: batch/4)")
+ap.add_argument("--carry_rows", type=int, default=0, help="rows per step reading long stretches with the state carried "
+                "(-1: batch/4). Off by default: on the proxies, carried-state training made the model worse, even when it is "
+                "evaluated with a carried state (runs/pretrain/oll/MEMORY_DECISION.md)")
 ap.add_argument("--stretch", type=int, default=32, help="segments per stretch before a carried row restarts")
 ap.add_argument("--long", default="0.1:2048", help="final fraction of the bytes trained at a longer window: frac:T")
 ap.add_argument("--seed", type=int, default=0)
