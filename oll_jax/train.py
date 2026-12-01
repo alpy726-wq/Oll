@@ -19,15 +19,14 @@ from oll_jax import model as J
 from oll_jax.convert import from_torch, to_torch
 from oll_jax.data import Corpus
 
-SIZES = {  # R, L (the feature set is the same for every size)
-    "xs": (128, 4), "s": (512, 6), "m": (768, 8), "l": (1024, 8), "xl": (1024, 12), "xxl": (1536, 12)}
+from oll_jax.train_sizes import SIZES, FEATURES, build
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--size", default="m", choices=list(SIZES))
-ap.add_argument("--RM", type=int, default=4096)
-ap.add_argument("--orders", default="1,4,8,12,16,24")
-ap.add_argument("--heads", type=int, default=2); ap.add_argument("--halflife", type=float, default=8000.0)
-ap.add_argument("--mlp", type=int, default=2); ap.add_argument("--attn_every", type=int, default=2)
+ap.add_argument("--RM", type=int, default=FEATURES["RM"])
+ap.add_argument("--orders", default=FEATURES["orders"])
+ap.add_argument("--heads", type=int, default=FEATURES["heads"]); ap.add_argument("--halflife", type=float, default=FEATURES["halflife"])
+ap.add_argument("--mlp", type=int, default=FEATURES["mlp"]); ap.add_argument("--attn_every", type=int, default=FEATURES["attn_every"])
 ap.add_argument("--T", type=int, default=512); ap.add_argument("--batch", type=int, default=64, help="global batch (windows)")
 ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--warmup", type=int, default=1000)
 ap.add_argument("--bytes", type=float, default=4e9, help="training budget in bytes (the schedule spans it)")
@@ -45,12 +44,7 @@ a = ap.parse_args()
 jax.config.update("jax_default_matmul_precision", a.precision)
 
 import torch
-from pfm.oll import Oll
-from pfm.realworld import STREAMS_REAL
-R, L = SIZES[a.size]
-torch.manual_seed(a.seed)
-tm = Oll(STREAMS_REAL, R=R, L=L, M=8, RM=a.RM, mem_orders=tuple(int(v) for v in a.orders.split(",")), mem_heads=a.heads,
-         head_halflife=(a.halflife,) * (a.heads - 1), mlp=a.mlp, attn_every=a.attn_every, anchor=True, seed=a.seed)
+tm = build(a.size, RM=a.RM, orders=a.orders, heads=a.heads, halflife=a.halflife, mlp=a.mlp, attn_every=a.attn_every, seed=a.seed)
 C, CFG = J.constants(tm), J.config_of(tm)
 NP = sum(p.numel() for p in tm.parameters())
 os.makedirs(a.ckpt_dir, exist_ok=True)
