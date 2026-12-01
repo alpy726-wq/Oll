@@ -3,7 +3,8 @@
 
   python oll_live.py --model model.pt --life life/        (model.pt: oll_jax/sft.py output, PyTorch format)
 
-Commands:  /remember NAME  (the next message is a named span)   /forget NAME   /sleep   /save   /stats   /quit
+Commands:  /remember NAME  (the next message is a named span)   /forget NAME   /recall PROMPT (answer from the memory itself)
+           /sleep   /save   /stats   /quit
 It learns from your messages (online, phase adapter; prequential surprise is shown), never from its own answers."""
 import argparse, os, sys, time
 import torch
@@ -60,6 +61,8 @@ def main():
                     life.forget(arg[0]); print(f"('{arg[0]}' removed from the memory and from what sleep would consolidate)")
                 else:
                     print("(no such span)")
+            elif cmd == "/recall" and arg:
+                print("oll (from memory)>", life.recall(arg[0]))
             elif cmd == "/sleep":
                 r = life.sleep(); print(f"(slept: surprise on recent text {r[0]:.2f} -> {r[1]:.2f} bits/byte)" if r else "(nothing to consolidate)")
             elif cmd == "/stats":

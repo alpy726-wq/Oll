@@ -78,6 +78,20 @@ class Life:
         return out
 
     @torch.no_grad()
+    def recall(self, prompt, n=100, stop="\n"):
+        """explicit recall: the answer is read from the phase memory itself (the copy read-out with its gate held open),
+        not from what the weights would guess. Measured on 60 real facts read once: 73-80% exact (MEMORY_DECISION.md).
+        The life is left unchanged."""
+        if not self.m.copy_out:
+            return self.generate(prompt, n=n, stop=stop)
+        g = self.m.gate_b.detach().clone()
+        try:
+            self.m.gate_b.fill_(30.0)
+            return self.generate(prompt, n=n, stop=stop)
+        finally:
+            self.m.gate_b.copy_(g)
+
+    @torch.no_grad()
     def generate(self, prompt="", n=200, temperature=0.0, stop=None, commit=False, seed=0):
         """continue from the current life (prompt first); temperature 0 = greedy. commit=False leaves the life as it was."""
         saved = (self.state, self.h_last, self.clock, dict(self.spans), self.log[:])

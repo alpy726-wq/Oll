@@ -101,3 +101,12 @@ def test_sleep_consolidates_and_forgotten_text_is_not_replayed(tmp_path):
     assert torch.equal(other.state["S"], life.state["S"]) and other.clock == life.clock
     now, saved = other.m.phase_state(), life.m.phase_state()
     assert all(torch.equal(now[k], saved[k]) for k in saved)
+
+
+def test_recall_mode_leaves_the_model_and_the_life_unchanged():
+    m = model(6)
+    life = Life(m)
+    life.read_text(TEXT)
+    g0, S0 = m.gate_b.clone(), life.state["S"].clone()
+    out = life.recall("Paris is the", n=10)
+    assert isinstance(out, str) and torch.equal(m.gate_b, g0) and torch.equal(life.state["S"], S0)
