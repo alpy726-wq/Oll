@@ -1,0 +1,51 @@
+{
+ "args": {
+  "tag": "gpt_eq_10M_s1",
+  "arch": "gpt",
+  "heads": 1,
+  "selective": false,
+  "mlp": 0,
+  "carry": 0,
+  "gH": 4,
+  "R": 512,
+  "L": 6,
+  "RM": 1024,
+  "d": 96,
+  "gL": 2,
+  "B": 16,
+  "T": 256,
+  "lr": 0.002,
+  "minutes": 290,
+  "rounds": 8,
+  "eval_every": 99.0,
+  "threads": 4,
+  "resume_from_run": "",
+  "seed": 1,
+  "bytes": 10000000.0
+ },
+ "params": 297856,
+ "round": 1,
+ "done": true,
+ "words_seen": 1786148.5714285716,
+ "curve": [
+  {
+   "step": 2442,
+   "hours": 0.06223239395353529,
+   "bytes": 10002432,
+   "val_bpb": 3.430073827707522
+  }
+ ],
+ "long": {
+  "reset": {
+   "seg0": 3.418812847555221,
+   "seg1_3": 3.4561517715738446,
+   "seg4_15": 3.3899715003244038,
+   "seg16_31": 3.4237087421708265
+  }
+ },
+ "samples": {
+  "The history of the city began in": "The history of the city began in . Wom Gomis awhe The at ding a to rolstes altextrelan lan Swa ad . Thernd rome che thes and bedend sand an ineethed bex calwaias renonty ated wis heeas 0 he ore d longe d tor at gnmen aril ouire the 'se ar , \u2014 . sthedess Hethifreanche fr ade orefrthiby woforakearn m ghed to me rgul be te c thoucthats wal are . ded ther thetoupofamitioe s thor s t \" lun thel caththed ers n pre hare cr we tathar ",
+  "In 1914 , the war": "In 1914 , the wars sprinontis . \n Pork Chor hach wor alstes astexin lante s for ad . Eagrnd some @ d thes and bedend sand an ineethed bex calon as renonty aged wis heeas 0 he ors d long toffor at gnmen arin ouirthe d 's bar , \u2013 . sthedess Hethif Sand hofr ade orefrthiby woforakearn m . hengn me rgul be te c thoucthats wal the . ded therithetoupofamit oe s thor s t walun thel catht winers n pie h re cr we thenar ",
+  " = Music = \n The band released their first album": " = Music = \n The band released their first album by oulo the . \n = = = = = = = = \n = = = \n Ththe selan lan Swa ad is aghnd ry t che thes ane bedend san man ineet , plex calwaik r roonty . \n = wagheeas \n he MDithilong tof of at \" me Caris Cowreby d 'semaricker ang thrdess cet Rengand h fr adeareefrthiby wed . kearn me hed Romme rgul be te R thoucthats wal the . der ther thetoupofamit oe s thor s t \" lun thel cathared ers n pre hare cr we tathar "
+ }
+}
