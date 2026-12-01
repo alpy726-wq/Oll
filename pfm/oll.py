@@ -31,21 +31,23 @@ def _scan2(u, dt, a, s0):
     u (B,T,C) real, dt (B,T), a (C,M), s0 (B,C,M) or None -> s (B,T,C,M) complex64"""
     B, T, C = u.shape
     M = a.shape[1]
+    per_ch = dt.dim() == 3                                                # (B,T,C): every channel has its own clock
     Lc = max(1, int(math.ceil(math.sqrt(T))))
     nC = (T + Lc - 1) // Lc
     pad = nC * Lc - T
     if pad:
-        u = Fn.pad(u, (0, 0, 0, pad)); dt = Fn.pad(dt, (0, pad))
+        u = Fn.pad(u, (0, 0, 0, pad)); dt = Fn.pad(dt, (0, 0, 0, pad) if per_ch else (0, pad))
     uc = u.view(B, nC, Lc, C).to(torch.complex64)
-    dc = dt.view(B, nC, Lc).float()
+    dc = dt.view(B, nC, Lc, C).float() if per_ch else dt.view(B, nC, Lc).float()
     s = torch.zeros(B, nC, C, M, dtype=torch.complex64, device=u.device)
     loc = []
     for i in range(Lc):
-        s = torch.exp(dc[:, :, i, None, None] * a) * s + uc[:, :, i, :, None]
+        di = dc[:, :, i, :, None] if per_ch else dc[:, :, i, None, None]
+        s = torch.exp(di * a) * s + uc[:, :, i, :, None]
         loc.append(s)
     loc = torch.stack(loc, 2)                                            # (B,nC,Lc,C,M) local scans
     cum = dc.cumsum(2)                                                    # elapsed time inside the chunk
-    P = torch.exp(cum[..., None, None] * a)                               # (B,nC,Lc,C,M) e^{a c_t}
+    P = torch.exp((cum[..., None] if per_ch else cum[..., None, None]) * a)  # (B,nC,Lc,C,M) e^{a c_t}
     carry = [torch.zeros(B, C, M, dtype=torch.complex64, device=u.device) if s0 is None else s0.to(torch.complex64)]
     for c in range(nC - 1):
         carry.append(loc[:, c, -1] + P[:, c, -1] * carry[-1])
@@ -80,6 +82,14 @@ def conv_seq(conv, u, dt, q, s0, checkpoint=False, need_state=True):
     B, T, C = u.shape
     dt = dt.clamp(max=DT_MAX)
     q = q.clamp(max=conv.qmax)
+    if dt.dim() == 3:  # per-channel clocks (selective): the scan for every row
+        def run_pc(u_, d_, q_, s0_):
+            s_ = _scan2(u_, d_, a, s0_)
+            return (s_ * (cc[None, None] * torch.exp(q_[..., None].float() * a))).sum(-1).real.to(u_.dtype), s_[:, -1]
+        if checkpoint and torch.is_grad_enabled():
+            from torch.utils.checkpoint import checkpoint as ckpt
+            return ckpt(run_pc, u, dt, q, s0, use_reentrant=False)
+        return run_pc(u, dt, q, s0)
     y = torch.empty_like(u)
     sT = torch.empty(B, C, a.shape[1], dtype=torch.complex64, device=u.device)
     regular = (dt == dt[:, :1]).all(1) & (q == q[:, :1]).all(1)
@@ -132,19 +142,112 @@ def branch_seq(br, x, dt, q, s0, checkpoint=False, need_state=True):
     return br.mix(n, y), s
 
 
+class Selective(nn.Module):
+    """the branch sets its own clock: rho = softplus(c + (n A) B) per channel, dt_eff = rho * dt (born rho = 1).
+    In continuous time this is the selectivity of Mamba (its Delta is a learned time step): content decides how fast
+    each oscillator forgets. Real gaps are multiplied, so the semigroup holds event by event."""
+
+    def __init__(self, C, rank=16):
+        super().__init__()
+        self.sel_a = nn.Parameter(torch.zeros(C, rank))
+        self.sel_b = nn.Parameter(torch.randn(rank, C) * 0.02)
+        self.sel_c = nn.Parameter(torch.full((C,), math.log(math.e - 1)))
+
+    def forward(self, n):
+        return Fn.softplus(self.sel_c + (n @ self.sel_a) @ self.sel_b)
+
+
+class ChannelMLP(nn.Module):
+    def __init__(self, C, expand):
+        super().__init__()
+        self.m1 = nn.Linear(C, expand * C)
+        self.m2 = nn.Linear(expand * C, C)
+        nn.init.zeros_(self.m2.weight); nn.init.zeros_(self.m2.bias)  # born off
+
+    def forward(self, n):
+        return self.m2(Fn.silu(self.m1(n)))
+
+
+class PhaseAttention(nn.Module):
+    """content-addressed phase memory inside the trunk (the paper's bind / unbind with LEARNED keys): every event
+    writes its value under the phase key theta_k = n W_k and every event reads with the phase query theta_q = n W_q;
+    the match is the phase kernel <e^{i theta_q}, e^{i theta_k}> = mean cos(theta_q - theta_k), i.e. linear attention
+    with the feature map [cos, sin]. Each head forgets at its own learned continuous-time rate, so the state is constant
+    in size (heads x 2 d_k x d_v), carried from segment to segment, and the parallel and recurrent forms are equal.
+    Unlike the context-keyed memory (exact n-gram matches), similar content retrieves similar content."""
+
+    def __init__(self, C, heads=4, dk=None, hl=(4.0, 1024.0)):
+        super().__init__()
+        dk = dk or C // 2
+        assert dk % heads == 0 and C % heads == 0
+        self.H, self.dk, self.dv = heads, dk // heads, C // heads
+        g = 1.0 / math.sqrt(C)
+        self.wq = nn.Parameter(torch.randn(C, dk) * g)
+        self.wk = nn.Parameter(torch.randn(C, dk) * g)
+        self.wv = nn.Parameter(torch.randn(C, C) * g)
+        self.wo = nn.Parameter(torch.zeros(C, C))                          # born off
+        half = torch.logspace(math.log10(hl[0]), math.log10(hl[1]), heads)
+        self.logmu = nn.Parameter(torch.log(math.log(2) / half))
+
+    def init_state(self, B, device):
+        return torch.zeros(B, self.H, 2 * self.dk, self.dv, device=device)
+
+    def phi(self, th):
+        B, T, _ = th.shape
+        th = th.view(B, T, self.H, self.dk)
+        return torch.cat([torch.cos(th), torch.sin(th)], -1).transpose(1, 2) / math.sqrt(self.dk)  # (B,H,T,2dk)
+
+    def forward(self, n, dt, S0=None, chunk=512, need_state=True):
+        B, T, C = n.shape
+        fq, fk = self.phi(n @ self.wq), self.phi(n @ self.wk)
+        v = (n @ self.wv).view(B, T, self.H, self.dv).transpose(1, 2)        # (B,H,T,dv)
+        mu = self.logmu.exp()
+        tau = dt.float().cumsum(1)
+        S = self.init_state(B, n.device).to(n.dtype) if S0 is None else S0.to(n.dtype)
+        outs, t_prev = [], torch.zeros(B, 1, device=n.device)
+        for c0 in range(0, T, chunk):
+            q_, k_, v_, tc = fq[:, :, c0:c0 + chunk], fk[:, :, c0:c0 + chunk], v[:, :, c0:c0 + chunk], tau[:, c0:c0 + chunk]
+            m_ = tc.shape[1]
+            gap = (tc[:, :, None] - tc[:, None, :]).clamp(min=0)
+            low = torch.tril(torch.ones(m_, m_, dtype=torch.bool, device=n.device))
+            D = torch.exp(-mu[None, :, None, None] * gap[:, None]) * low   # (B,H,m,m), the current event included
+            o = torch.matmul(torch.matmul(q_, k_.transpose(-1, -2)) * D, v_)
+            o = o + torch.exp(-mu[None, :, None] * (tc - t_prev)[:, None])[..., None] * torch.matmul(q_, S)
+            outs.append(o)
+            if need_state or c0 + chunk < T:
+                t_end = tc[:, -1:]
+                w = torch.exp(-mu[None, :, None] * (t_end - tc)[:, None])     # (B,H,m)
+                S = torch.exp(-mu[None, :] * (t_end - t_prev))[..., None, None] * S + torch.matmul((k_ * w[..., None]).transpose(-1, -2), v_)
+                t_prev = t_end
+        o = torch.cat(outs, 2)                                              # (B,H,T,dv)
+        o = o * torch.rsqrt(o.pow(2).mean(-1, keepdim=True) + 1e-6)          # per-head RMS norm
+        return o.transpose(1, 2).reshape(B, T, C) @ self.wo, S
+
+
 # ---------------------------------------------------------------------------------------------- the model
 class Oll(OneMachine):
     CHECKPOINT = False  # recompute the irregular-clock scan in backward (set True on GPUs: saves memory)
 
     def __init__(self, streams, R=128, L=3, M=8, RM=1024, mem_orders=(1, 4, 8, 12), copy_out=True, clock=True,
-                 seasonal=True, anticipate=True, mem_heads=1, head_halflife=(), chunk=512, seed=0, family="sqrt_p"):
+                 seasonal=True, anticipate=True, mem_heads=1, head_halflife=(), chunk=512, seed=0, family="sqrt_p",
+                 selective=False, mlp=0, attn_every=0, attn_heads=4):
         super().__init__(streams, R=R, L=L, M=M, family=family, seed=seed, RM=RM, mem_orders=mem_orders, anticipate=anticipate,
                          clock=clock, query_head=False, seasonal=seasonal, copy_out=copy_out)
         assert 0 not in self.mem_orders, "the meaning memory (order 0) was dropped (runs/ablate)"
         self.H, self.chunk = mem_heads, chunk
         self.config = dict(R=R, L=L, M=M, RM=RM, mem_orders=list(mem_orders), copy_out=copy_out, clock=clock, seasonal=seasonal,
                            anticipate=anticipate, mem_heads=mem_heads, head_halflife=list(head_halflife), chunk=chunk, seed=seed,
-                           family=family, streams=[(s.name, s.kind, s.scale, list(s.window), s.n_symbols) for s in streams[:self.n_in]])
+                           family=family, selective=selective, mlp=mlp, attn_every=attn_every, attn_heads=attn_heads,
+                           streams=[(s.name, s.kind, s.scale, list(s.window), s.n_symbols) for s in streams[:self.n_in]])
+        # trunk extensions (each off by default; off == the paper's machine)
+        self.selective, self.mlp = selective, mlp
+        if selective:
+            self.selF = nn.ModuleList([Selective(R) for _ in range(L)]); self.selG = nn.ModuleList([Selective(R) for _ in range(L)])
+        if mlp:
+            self.mlpF = nn.ModuleList([ChannelMLP(R, mlp) for _ in range(L)]); self.mlpG = nn.ModuleList([ChannelMLP(R, mlp) for _ in range(L)])
+        self.attn_blocks = [i for i in range(L) if attn_every and i % attn_every == attn_every - 1]
+        if self.attn_blocks:
+            self.attF = nn.ModuleList([PhaseAttention(R, heads=attn_heads) for _ in self.attn_blocks])
         if mem_heads > 1:
             hl = torch.tensor(list(head_halflife) or [10.0 ** (2 + 2 * i / (mem_heads - 1)) for i in range(mem_heads - 1)], dtype=torch.float32)
             assert len(hl) == mem_heads - 1
@@ -214,6 +317,7 @@ class Oll(OneMachine):
                   klast=torch.zeros(no, B, RM, dtype=torch.complex64, device=dev))
         if self.copy_out:
             st["Km"] = torch.zeros(no, B, H, RM, dtype=torch.complex64, device=dev)
+        st["attn"] = [at.init_state(B, dev) for at in self.attF] if self.attn_blocks else []
         if self.seasonal:
             D = 2 * len(self.sea_n)
             c = lambda *sh: torch.zeros(*sh, dtype=torch.complex64, device=dev)
@@ -358,6 +462,42 @@ class Oll(OneMachine):
                    st_last=torch.where(any_new, t_end, last))
         return torch.cat([rr.real, rr.imag], -1).float(), new
 
+    # ------------------------------------------------------------------ trunk branches with their extensions
+    def _branch(self, kind, i, x, dt, q, s0, a0, ck=False, ns=True):
+        """one reversible-block branch: oscillator mixer (+ own clock, + channel MLP, + phase attention)"""
+        br = (self.F if kind == "F" else self.G)[i]
+        n = rms(x)
+        if self.selective:
+            rho = (self.selF if kind == "F" else self.selG)[i](n)
+            y, s = conv_seq(br.conv, n, dt[..., None] * rho, q[..., None] * rho, s0, ck, ns)
+        else:
+            y, s = conv_seq(br.conv, n, dt, q, s0, ck, ns)
+        out = br.mix(n, y)
+        if self.mlp:
+            out = out + (self.mlpF if kind == "F" else self.mlpG)[i](n)
+        a_new = None
+        if kind == "F" and i in self.attn_blocks:
+            o, a_new = self.attF[self.attn_blocks.index(i)](n, dt, a0, self.chunk, ns)
+            out = out + o
+        return out, s, a_new
+
+    def trunk_from(self, e, dt, q):
+        """full pass of the trunk from a fresh state (the function that the inverse below inverts)"""
+        x1, x2 = e[..., : self.R], e[..., self.R:]
+        for i, P in enumerate(self.P):
+            x1 = x1 + self._branch("F", i, x2, dt, q, None, None, ns=False)[0]
+            x2 = x2 + self._branch("G", i, x1, dt, q, None, None, ns=False)[0]
+            x1, x2 = P(x1, x2)
+        return torch.cat([x1, x2], -1)
+
+    def inverse(self, h, dt, q):
+        y1, y2 = h[..., : self.R], h[..., self.R:]
+        for i in reversed(range(self.L)):
+            y1, y2 = self.P[i].inverse(y1, y2)
+            y2 = y2 - self._branch("G", i, y1, dt, q, None, None, ns=False)[0]
+            y1 = y1 - self._branch("F", i, y2, dt, q, None, None, ns=False)[0]
+        return torch.cat([y1, y2], -1)
+
     # ------------------------------------------------------------------ the whole machine on a segment
     def forward_seq(self, x, s, dt, q, t_in=None, t_out=None, state=None, wg=None, need_state=True):
         """features h (B,T,D), anticipation features ha (or None), state after the segment"""
@@ -372,12 +512,15 @@ class Oll(OneMachine):
             e = e + self.clock_code(t_in) @ self.clock_in.T + self.clock_code(t_out) @ self.clock_out.T
         ck, ns = self.CHECKPOINT, need_state
         x1, x2 = e[..., : self.R], e[..., self.R:]
-        convs = []
-        for i, (F, G, P) in enumerate(zip(self.F, self.G, self.P)):
-            f_, s1 = branch_seq(F, x2, dt, q, st["conv"][2 * i] if state is not None else None, ck, ns); x1 = x1 + f_
-            g_, s2 = branch_seq(G, x1, dt, q, st["conv"][2 * i + 1] if state is not None else None, ck, ns); x2 = x2 + g_
+        convs, atts = [], []
+        for i, P in enumerate(self.P):
+            a0 = st["attn"][self.attn_blocks.index(i)] if (state is not None and i in self.attn_blocks) else None
+            f_, s1, an = self._branch("F", i, x2, dt, q, st["conv"][2 * i] if state is not None else None, a0, ck, ns); x1 = x1 + f_
+            g_, s2, _ = self._branch("G", i, x1, dt, q, st["conv"][2 * i + 1] if state is not None else None, None, ck, ns); x2 = x2 + g_
             x1, x2 = P(x1, x2)
             convs += [s1, s2]
+            if an is not None:
+                atts.append(an)
         h = self.features(torch.cat([x1, x2], -1))
         if self.seasonal:
             if t_in is not None and bool(torch.isfinite(t_in).any()):
@@ -389,6 +532,7 @@ class Oll(OneMachine):
         if self.copy_out:
             h = self.copy_features(h, *cp)
         new["conv"] = convs
+        new["attn"] = atts
         ha = None
         if self.anticipate:
             z = torch.zeros_like(dt)

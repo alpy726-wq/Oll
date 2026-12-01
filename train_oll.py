@@ -18,6 +18,11 @@ ap.add_argument("--tag", required=True)
 ap.add_argument("--R", type=int, default=128); ap.add_argument("--L", type=int, default=4); ap.add_argument("--M", type=int, default=8)
 ap.add_argument("--RM", type=int, default=1024); ap.add_argument("--heads", type=int, default=1)
 ap.add_argument("--halflife", default="", help="extra memory heads' initial half-lives (events), comma list")
+ap.add_argument("--selective", action="store_true", help="trunk branches set their own clock")
+ap.add_argument("--mlp", type=int, default=0, help="channel MLP expansion in every branch (0 = off)")
+ap.add_argument("--attn_every", type=int, default=0, help="phase attention in the F branch of every k-th block (0 = off)")
+ap.add_argument("--attn_heads", type=int, default=4)
+ap.add_argument("--events", type=float, default=0, help="if > 0: train on exactly this many events (schedule over events)")
 ap.add_argument("--B", type=int, default=16); ap.add_argument("--T", type=int, default=256)
 ap.add_argument("--lr", type=float, default=2e-3)
 ap.add_argument("--mix", default="wiki:0.55,text:0.1,weather:0.09,grid:0.09,market:0.08,audio:0.09")
@@ -62,7 +67,8 @@ doms, probs = list(mix), np.array(list(mix.values())) / sum(mix.values())
 
 hl = tuple(float(v) for v in a.halflife.split(",") if v)
 STREAMS = STREAMS_BIG if a.big else STREAMS_REAL
-m = Oll(STREAMS, R=a.R, L=a.L, M=a.M, RM=a.RM, mem_heads=a.heads, head_halflife=hl, seed=a.seed).to(dev)
+m = Oll(STREAMS, R=a.R, L=a.L, M=a.M, RM=a.RM, mem_heads=a.heads, head_halflife=hl, seed=a.seed, selective=a.selective,
+        mlp=a.mlp, attn_every=a.attn_every, attn_heads=a.attn_heads).to(dev)
 opt = torch.optim.AdamW(m.parameters(), lr=a.lr, weight_decay=0.01)
 NP = sum(p.numel() for p in m.parameters())
 budget = a.rounds * a.minutes * 60
@@ -141,9 +147,13 @@ car_pos = rng.integers(0, len(wtr) - a.carry_len * a.T - 2, nc) if nc else None
 car_age = (np.arange(nc) * a.carry_len // max(nc, 1)) if nc else None   # staggered restarts
 car_st = None
 t_round, last_eval = time.time(), time.time()
-while time.time() - t_round < a.minutes * 60 and state["train_sec"] < budget:
+def more():
+    return state["events"] < a.events if a.events > 0 else state["train_sec"] < budget
+
+
+while time.time() - t_round < a.minutes * 60 and more():
     t1 = time.time()
-    frac = min(1.0, state["train_sec"] / budget)
+    frac = min(1.0, state["events"] / a.events) if a.events > 0 else min(1.0, state["train_sec"] / budget)
     for g in opt.param_groups:
         g["lr"] = a.lr * min(1, (state["step"] + 1) / 300) * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * frac)))
     d = doms[int(rng.choice(len(doms), p=probs))]
@@ -192,7 +202,7 @@ while time.time() - t_round < a.minutes * 60 and state["train_sec"] < budget:
 state["curve"].append(dict(step=state["step"], hours=state["train_sec"] / 3600, text_bytes=state["text_bytes"], events=state["events"], **evaluate()))
 print("EVAL", state["curve"][-1], flush=True)
 torch.save(dict(model=m.state_dict(), opt=opt.state_dict(), state=state, args=vars(a)), CK)
-done = state["train_sec"] >= budget - 60 or state["round"] >= a.rounds
+done = (state["events"] >= a.events) if a.events > 0 else (state["train_sec"] >= budget - 60 or state["round"] >= a.rounds)
 json.dump(dict(args=vars(a), params=NP, config=m.config, round=state["round"], done=done, curve=state["curve"]),
           open(os.path.join(OUT, "progress.json"), "w"), indent=1)
 if done:

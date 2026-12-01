@@ -148,3 +148,37 @@ def test_output_distributions_are_normalised():
             else:
                 lp = m.symbol_logp(h, i)
                 assert float((lp.exp().sum(-1) - 1).abs().max()) < 1e-4
+
+
+def test_trunk_extensions_keep_every_contract():
+    """own clock (selective), channel MLP, phase attention: segments == whole == events, the trunk still inverts,
+    and gradients reach every new parameter"""
+    import copy
+    for kw in (dict(selective=True), dict(mlp=2), dict(attn_every=1), dict(selective=True, mlp=2, attn_every=2, mem_heads=2)):
+        torch.manual_seed(5)
+        m = live(Oll(STREAMS_REAL, chunk=8, **{**KW, **kw}), seed=5).eval()
+        for dom in ("text", "weather"):
+            b = batch(dom, T=29, seed=4)
+            with torch.no_grad():
+                h, _, _ = m.forward_seq(b["x"], b["s"], b["dt"], b["q"], b["t_in"], b["t_out"])
+                st, hs = None, []
+                for a0, z0 in ((0, 11), (11, 12), (12, 29)):
+                    sl = lambda k: b[k][:, a0:z0]
+                    h_, _, st = m.forward_seq(sl("x"), sl("s"), sl("dt"), sl("q"), sl("t_in"), sl("t_out"), st); hs.append(h_)
+                assert rel(torch.cat(hs, 1), h) < 2e-4, (kw, dom, "segments", rel(torch.cat(hs, 1), h))
+                st, hs = m.init_state(b["x"].shape[0]), []
+                for t in range(29):
+                    h_, st = m.step(b["x"][:, t], b["s"][:, t], b["dt"][:, t], b["q"][:, t], st, t_in=b["t_in"][:, t], t_out=b["t_out"][:, t]); hs.append(h_)
+                assert rel(torch.stack(hs, 1), h) < 2e-4, (kw, dom, "events", rel(torch.stack(hs, 1), h))
+        md = copy.deepcopy(m).double()
+        b = batch("weather", T=33, seed=6)
+        with torch.no_grad():
+            e = md.embed(b["x"], b["s"], b["dt"]).double()
+            hh = md.trunk_from(e, b["dt"].double(), b["q"].double())
+            err = float((md.inverse(hh, b["dt"].double(), b["q"].double()) - e).norm() / e.norm())
+        assert err < 1e-9, (kw, "inverse", err)
+        m.train()
+        b = batch("text", T=24, seed=8)
+        _, l, g = loss_and_grads(m, b)
+        new = [n for n, _ in m.named_parameters() if n.startswith(("selF", "selG", "mlpF", "mlpG", "attF"))]
+        assert new and all(n in g and torch.isfinite(g[n]).all() for n in new), (kw, [n for n in new if n not in g])
