@@ -7,6 +7,13 @@
   "RM": 4096,
   "heads": 2,
   "halflife": "8000",
+  "selective": false,
+  "mlp": 0,
+  "attn_every": 0,
+  "attn_heads": 4,
+  "slow_copy_only": false,
+  "anchor": false,
+  "events": 0,
   "B": 16,
   "T": 256,
   "lr": 0.002,
@@ -18,7 +25,7 @@
   "eval_every": 30.0,
   "device": "cpu",
   "threads": 4,
-  "resume_from_run": "",
+  "resume_from_run": "46553969743",
   "seed": 0,
   "out_root": "runs/pretrain/oll",
   "ckpt_dir": "ckpt_upload",
@@ -48,6 +55,12 @@
   "chunk": 512,
   "seed": 0,
   "family": "sqrt_p",
+  "selective": false,
+  "mlp": 0,
+  "attn_every": 0,
+  "attn_heads": 4,
+  "anchor": false,
+  "slow_in_trunk": true,
   "streams": [
    [
     "jena:p (mbar)",
@@ -231,8 +244,8 @@
    ]
   ]
  },
- "round": 1,
- "done": false,
+ "round": 2,
+ "done": true,
  "curve": [
   {
    "step": 166,
@@ -353,6 +366,126 @@
    "v4_val_market": -0.6775622963905334,
    "v4_val_audio": -1.7731608152389526,
    "v4_val_text": 3.63156226597855
+  },
+  {
+   "step": 1934,
+   "hours": 5.379524341291852,
+   "text_bytes": 5029888,
+   "events": 7921664,
+   "wiki_val_bpb": 3.577180835827777,
+   "v4_val_weather": -1.415723443031311,
+   "v4_val_grid": -0.012094434350728989,
+   "v4_val_market": -0.6848596334457397,
+   "v4_val_audio": -1.783052682876587,
+   "v4_val_text": 3.4940470021404586
+  },
+  {
+   "step": 2121,
+   "hours": 5.867473522490926,
+   "text_bytes": 5505024,
+   "events": 8687616,
+   "wiki_val_bpb": 3.5524333922818734,
+   "v4_val_weather": -1.4147049188613892,
+   "v4_val_grid": -0.018326668068766594,
+   "v4_val_market": -0.7009983062744141,
+   "v4_val_audio": -1.8060928583145142,
+   "v4_val_text": 3.413657151647656
+  },
+  {
+   "step": 2304,
+   "hours": 6.35514640086227,
+   "text_bytes": 6033408,
+   "events": 9437184,
+   "wiki_val_bpb": 3.5377717853044937,
+   "v4_val_weather": -1.4146901369094849,
+   "v4_val_grid": -0.018221264705061913,
+   "v4_val_market": -0.7136972546577454,
+   "v4_val_audio": -1.8246397972106934,
+   "v4_val_text": 3.4080628999803904
+  },
+  {
+   "step": 2479,
+   "hours": 6.8439793375465605,
+   "text_bytes": 6520832,
+   "events": 10153984,
+   "wiki_val_bpb": 3.5370328618450615,
+   "v4_val_weather": -1.4178286790847778,
+   "v4_val_grid": -0.024756785482168198,
+   "v4_val_market": -0.710214376449585,
+   "v4_val_audio": -1.8185956478118896,
+   "v4_val_text": 3.376561869717755
+  },
+  {
+   "step": 2647,
+   "hours": 7.329120954937405,
+   "text_bytes": 7016448,
+   "events": 10842112,
+   "wiki_val_bpb": 3.426367959416299,
+   "v4_val_weather": -1.421471357345581,
+   "v4_val_grid": -0.029502717778086662,
+   "v4_val_market": -0.6928924322128296,
+   "v4_val_audio": -1.826310396194458,
+   "v4_val_text": 3.3229249524625675
+  },
+  {
+   "step": 2823,
+   "hours": 7.81839655816555,
+   "text_bytes": 7467008,
+   "events": 11563008,
+   "wiki_val_bpb": 3.3912806609265465,
+   "v4_val_weather": -1.4226125478744507,
+   "v4_val_grid": -0.02977151609957218,
+   "v4_val_market": -0.69293212890625,
+   "v4_val_audio": -1.8421355485916138,
+   "v4_val_text": 3.3068965133674553
+  },
+  {
+   "step": 2996,
+   "hours": 8.306687402923902,
+   "text_bytes": 7962624,
+   "events": 12271616,
+   "wiki_val_bpb": 3.3598290756760343,
+   "v4_val_weather": -1.4214180707931519,
+   "v4_val_grid": -0.027607504278421402,
+   "v4_val_market": -0.6871823072433472,
+   "v4_val_audio": -1.8356493711471558,
+   "v4_val_text": 3.278969282589749
+  },
+  {
+   "step": 3168,
+   "hours": 8.795156495571137,
+   "text_bytes": 8454144,
+   "events": 12976128,
+   "wiki_val_bpb": 3.342731850397135,
+   "v4_val_weather": -1.4215632677078247,
+   "v4_val_grid": -0.028983179479837418,
+   "v4_val_market": -0.6833308339118958,
+   "v4_val_audio": -1.8416764736175537,
+   "v4_val_text": 3.27960733822445
+  },
+  {
+   "step": 3344,
+   "hours": 9.282283435132769,
+   "text_bytes": 8908800,
+   "events": 13697024,
+   "wiki_val_bpb": 3.3654997736316083,
+   "v4_val_weather": -1.4233347177505493,
+   "v4_val_grid": -0.029888631775975227,
+   "v4_val_market": -0.6754346489906311,
+   "v4_val_audio": -1.8434216976165771,
+   "v4_val_text": 3.255735114388787
+  },
+  {
+   "step": 3517,
+   "hours": 9.756026832858721,
+   "text_bytes": 9310208,
+   "events": 14405632,
+   "wiki_val_bpb": 3.3375354805926407,
+   "v4_val_weather": -1.423928141593933,
+   "v4_val_grid": -0.030317207798361778,
+   "v4_val_market": -0.6882851123809814,
+   "v4_val_audio": -1.8535220623016357,
+   "v4_val_text": 3.2540321421799434
   }
  ]
 }
