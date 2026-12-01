@@ -23,9 +23,21 @@ The slow head keeps the facts; the learned gate does not use them (training wind
 thousands of bytes back). Trusting every confident copy (copy read-out whenever its top probability > 0.5-0.9) brings
 recall to 38-70% but ruins language modelling (2.63 -> 4.7-7.7 bits/byte), so it cannot be the default.
 
-## Decision (so far)
-- TPU pretraining: no carried-state rows (oll_jax/train.py --carry_rows 0 by default).
-- Recall of what was read: an explicit mode, Life.recall / `/recall` in oll_live.py (the answer read from the memory).
-  It is not claimed that ordinary chat answers from long-range memory.
-- Slow memory head in the pretrained model: pending the clean comparison without carried training (runs mem_h2nc:
-  slow head read only through the copy path) against mem_h1 at equal data. Kept only if it costs no language quality.
+## 3. A slow head without carried training, and recall read from the memory itself
+| run (30M events) | WikiText val | recall, model output | recall, copy read-out forced | recall, memory read directly (orders >= 8, anchored, RM 4096) |
+|---|---|---|---|---|
+| mem_h1 s1 (fast memory only) | 2.424 (s0 2.475) | 5% | 13% | 50% |
+| mem_h2nc s1 (slow head, read only through the copy path, no carried training) | 2.427 | 2% | 20-28% | **98.3%** |
+| oll_h2w s0 (slow head, carried training) | 2.632 | 0% | 73% | 96.7% |
+(recall: 60 real country:capital facts read once, no gradient step, exact match of the whole capital)
+
+The slow head costs nothing in language modelling when it does not feed the trunk and is not trained with a carried
+state (2.427 vs 2.424-2.475). Reading the answer directly from the memory's long, exact contexts recovers 98% of the
+facts; the learned read-out weights favour short contexts and do not.
+
+## Decision
+- TPU pretraining: no carried-state rows.
+- Memory of the text model (oll_jax/train_sizes.py): fast head + slow head (half-life 8000 at birth, learned), the slow
+  head read only through the copy path (slow_in_trunk=False), anchored keys, orders 1,4,8,12,16,24, width 4096.
+- Recall of what was read: Life.recall / `/recall` in oll_live.py decodes every byte from the memory (Oll.memory_logits).
+  Ordinary chat answers with the learned output; it is not claimed that it uses long-range memory by itself.

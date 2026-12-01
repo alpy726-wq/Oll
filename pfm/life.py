@@ -78,18 +78,24 @@ class Life:
         return out
 
     @torch.no_grad()
-    def recall(self, prompt, n=100, stop="\n"):
-        """explicit recall: the answer is read from the phase memory itself (the copy read-out with its gate held open),
-        not from what the weights would guess. Measured on 60 real facts read once: 73-80% exact (MEMORY_DECISION.md).
-        The life is left unchanged."""
-        if not self.m.copy_out:
-            return self.generate(prompt, n=n, stop=stop)
-        g = self.m.gate_b.detach().clone()
+    def recall(self, prompt, n=100, stop="\n", min_order=8):
+        """explicit recall: every byte of the answer is read from the phase memory itself (Oll.memory_logits: the long,
+        exact contexts of the slow memory), not guessed by the weights. Measured on a trained proxy: 59 of 60 real facts
+        read once (runs/pretrain/oll/MEMORY_DECISION.md). The life is left unchanged."""
+        saved = (self.state, self.h_last, self.clock, dict(self.spans), self.log[:], list(self.replay))
         try:
-            self.m.gate_b.fill_(30.0)
-            return self.generate(prompt, n=n, stop=stop)
+            self.read_text(prompt, learn=False)
+            out = []
+            for _ in range(n):
+                b = int(self.m.memory_logits(self.state, self.TXT, min_order=min_order)[0].argmax())
+                out.append(b)
+                if stop is not None and bytes(out).endswith(stop.encode("utf-8")):
+                    break
+                self.read_text(bytes([b]), learn=False)
+            txt = bytes(out).decode("utf-8", errors="replace")
+            return txt[:-len(stop)] if stop and txt.endswith(stop) else txt
         finally:
-            self.m.gate_b.copy_(g)
+            self.state, self.h_last, self.clock, self.spans, self.log, self.replay = saved
 
     @torch.no_grad()
     def generate(self, prompt="", n=200, temperature=0.0, stop=None, commit=False, seed=0):

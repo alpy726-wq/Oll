@@ -644,6 +644,22 @@ class Oll(OneMachine):
                 out[m] = Fn.cross_entropy(lg, y[m].long(), reduction="none")
         return out
 
+    # ------------------------------------------------------------------ recall: decode the next symbol from the memory alone
+    @torch.no_grad()
+    def memory_logits(self, state, stream, min_order=8, heads=None):
+        """log-scores of the next symbol of a discrete stream read from the phase memory only (no trunk, no learned
+        read weights): every context order >= min_order (exact, specific contexts) of the given heads (default: the slow
+        ones if any) is unbound with the current context key, equally weighted. This is what was written under this
+        context, as the memory holds it."""
+        hs = heads if heads is not None else (list(range(1, self.H)) if self.H > 1 else [0])
+        r = 0
+        for o, n in enumerate(self.mem_orders):
+            if n >= min_order:
+                for hh in hs:
+                    r = r + torch.einsum("bm,bmr->br", state["klast"][o], state["S"][o][:, hh]) / self.RM
+        c = r * self.unbind[stream]
+        return self.discrete_logits(c, self.streams[stream])
+
     # ------------------------------------------------------------------ erase (Prop. 1): remove what a segment wrote
     def memory_delta(self, x, s, dt, state_before, t_in=None, t_out=None):
         """the memory state difference written by this segment, as of the segment's last event"""

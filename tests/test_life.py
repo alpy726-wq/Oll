@@ -107,6 +107,16 @@ def test_recall_mode_leaves_the_model_and_the_life_unchanged():
     m = model(6)
     life = Life(m)
     life.read_text(TEXT)
-    g0, S0 = m.gate_b.clone(), life.state["S"].clone()
+    g0, S0, c0 = m.gate_b.clone(), life.state["S"].clone(), life.clock
     out = life.recall("Paris is the", n=10)
-    assert isinstance(out, str) and torch.equal(m.gate_b, g0) and torch.equal(life.state["S"], S0)
+    assert isinstance(out, str) and torch.equal(m.gate_b, g0) and torch.equal(life.state["S"], S0) and life.clock == c0
+
+
+def test_recall_reads_back_what_was_read_once():
+    torch.manual_seed(0)
+    m = Oll(STREAMS_REAL, R=64, L=1, M=2, RM=2048, mem_heads=2, head_halflife=(1e6,), anchor=True,
+            mem_orders=(1, 4, 8, 12, 16)).eval()
+    life = Life(m)
+    facts = [("Freedonia", "Marxville"), ("Sylvania", "Trentino"), ("Grand Fenwick", "Fenwick Castle")]
+    life.read_text("".join(f"\n{c}:{k}" for c, k in facts) + "\n" + TEXT)
+    assert [life.recall(f"\n{c}:") for c, _ in facts] == [k for _, k in facts]
