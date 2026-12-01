@@ -29,7 +29,9 @@ recall to 38-70% but ruins language modelling (2.63 -> 4.7-7.7 bits/byte), so it
 | mem_h1 s1 (fast memory only) | 2.424 (s0 2.475) | 5% | 13% | 50% |
 | mem_h2nc s1 (slow head, read only through the copy path, no carried training) | 2.427 | 2% | 20-28% | **98.3%** |
 | oll_h2w s0 (slow head, carried training) | 2.632 | 0% | 73% | 96.7% |
-(recall: 60 real country:capital facts read once, no gradient step, exact match of the whole capital)
+(recall: 60 real country:capital facts read once, no gradient step, exact match of the whole capital.
+All 243 facts, mem_h2nc s1, memory read directly with anchored keys and width 4096: 90.5% (orders >= 8; this proxy has
+orders only up to 12 — the untrained memory with orders up to 24 recalls 97.9%); width 1024 without anchoring: 8-28%.)
 
 The slow head costs nothing in language modelling when it does not feed the trunk and is not trained with a carried
 state (2.427 vs 2.424-2.475). Reading the answer directly from the memory's long, exact contexts recovers 98% of the
