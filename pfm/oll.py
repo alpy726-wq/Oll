@@ -165,6 +165,7 @@ class Oll(OneMachine):
                 amp = self.A if self.readout_amp else torch.ones_like(self.A)
                 self.register_buffer(f"E{i}", (amp * torch.exp(-1j * ph)).T.to(torch.complex64).contiguous(), persistent=False)  # (R, n)
         self.register_buffer("is_cont", torch.tensor([st.kind == "continuous" for st in self.streams]), persistent=False)
+        self.register_buffer("unbind", torch.exp(-1j * self.psi).to(torch.complex64), persistent=False)  # (S, R) e^{-i psi_s}
         for i, st in enumerate(self.streams):
             if st.kind == "continuous":
                 self.register_buffer(f"G32_{i}", getattr(self, f"G{i}").to(torch.complex64), persistent=False)
@@ -400,7 +401,7 @@ class Oll(OneMachine):
     # ------------------------------------------------------------------ output, float32, vectorised over streams
     def coeffs32(self, h, s_out):
         c = torch.complex(h[..., : self.R].float(), h[..., self.R: 2 * self.R].float()) * self.out_logscale.exp()
-        return c * torch.exp(-1j * self.psi[s_out]).to(torch.complex64)
+        return c * self.unbind[s_out]
 
     def amp32(self, c, x, st):
         """|s(x)|^2 = |sum_k c_k e^{-i 2 pi x f_k / scale}|^2 (flat amplitude); the phase is wrapped in float64 first"""

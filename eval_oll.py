@@ -306,19 +306,21 @@ if run("C7"):
 # ------------------------------------------------------------------ C8 learning while living (prequential, held-out text)
 if run("C8"):
     wte = np.fromfile("data/wt103/test.bin", dtype=np.uint8)
-    T = 256; n = a.live_segments
-    starts = np.arange(n) * T
+    wvl = np.fromfile("data/wt103/val.bin", dtype=np.uint8)
+    T = 256
 
-    def live_run(model, learn, lr=1e-3):
+    def live_run(model, learn, lr=1e-3, arr=None, n=None):
+        arr = wte if arr is None else arr
+        n = a.live_segments if n is None else n
         st, losses = model.init_state(1), []
         opt = torch.optim.AdamW(model.phase_parameters(), lr=lr, weight_decay=0.0) if learn else None
         for k in range(n):
-            b = text_b(wte, starts[k:k + 1], T)
+            b = text_b(arr, np.array([k * T]), T)
             if learn:
                 model.train()
                 l, new = nll_batch(model, b, st)
                 loss = l.mean()
-                losses.append(float(loss) / math.log(2))          # predicted before the update (prequential)
+                losses.append(float(loss.detach()) / math.log(2))  # predicted before the update (prequential)
                 opt.zero_grad(); loss.backward(); opt.step()
                 st = Oll.detach_state(new)
             else:
@@ -327,11 +329,18 @@ if run("C8"):
                 losses.append(float(l.mean()) / math.log(2))
         return np.array(losses)
 
+    # the online learning rate is chosen on validation text, never on the test stream
+    nv = max(20, a.live_segments // 2)
+    fv = live_run(fresh(), False, arr=wvl, n=nv).mean()
+    lr_gain = {lr: float(fv - live_run(fresh(), True, lr, arr=wvl, n=nv).mean()) for lr in (1e-4, 3e-4, 1e-3, 3e-3)}
+    lr_best = max(lr_gain, key=lr_gain.get)
+    n = a.live_segments
     frozen = live_run(fresh(), False)
-    living = live_run(fresh(), True)
+    living = live_run(fresh(), True, lr_best)
     h_ = n // 2
     RES["C8_learning_while_living"] = dict(
         stream="WikiText-103 test articles, read once in order", segments=n, bytes=n * T,
+        lr_chosen_on_validation=lr_best, validation_gain_by_lr=lr_gain,
         frozen_bpb=float(frozen.mean()), living_bpb=float(living.mean()),
         frozen_second_half=float(frozen[h_:].mean()), living_second_half=float(living[h_:].mean()),
         status="PASS" if living[h_:].mean() < frozen[h_:].mean() else "FAIL")
