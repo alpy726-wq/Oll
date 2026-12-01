@@ -170,6 +170,24 @@ class Oll(OneMachine):
             if st.kind == "continuous":
                 self.register_buffer(f"G32_{i}", getattr(self, f"G{i}").to(torch.complex64), persistent=False)
 
+    @staticmethod
+    def upgrade_state_dict(sd):
+        """checkpoints written before the per-(order, head) weights (one weight per extra head, mem_head_logw) are
+        converted exactly: w[o, h] = w_order[o] * w_head[h], copy[o, h] = copy_gain[o] * w_head[h]"""
+        if "mem_head_logw" not in sd:
+            return sd
+        sd = dict(sd)
+        hl = sd.pop("mem_head_logw")                                         # (H-1,)
+        lw = sd["mem_order_logw"] if "mem_order_logw" in sd else torch.zeros(1)
+        no = lw.shape[0]
+        sd["mem_slow_logw"] = (lw - math.log(no))[:, None] + hl[None, :]
+        if "copy_gain" in sd:
+            sd["copy_gain_slow"] = sd["copy_gain"][:, None] * hl.exp()[None, :]
+        return sd
+
+    def load_state_dict(self, state_dict, strict=True, assign=False):
+        return super().load_state_dict(self.upgrade_state_dict(state_dict), strict=strict, assign=assign)
+
     # ------------------------------------------------------------------ memory timescales
     def head_mu(self):
         mu0 = self.mem_logmu.exp()[None]

@@ -70,7 +70,11 @@ state = dict(step=0, train_sec=0.0, text_bytes=0, events=0, round=0, curve=[])
 for p in (CK, os.path.join("ckpt_restore", a.tag, "state.pt")):
     if os.path.exists(p):
         ck = torch.load(p, map_location=dev, weights_only=False)
-        m.load_state_dict(ck["model"]); opt.load_state_dict(ck["opt"]); state = ck["state"]
+        m.load_state_dict(ck["model"]); state = ck["state"]
+        try:
+            opt.load_state_dict(ck["opt"])
+        except (ValueError, KeyError) as e:  # an older parameter layout (converted exactly above): fresh optimizer moments
+            print("optimizer state not loadable, restarting its moments:", str(e)[:120], flush=True)
         print("resumed", p, {k: v for k, v in state.items() if k != "curve"}, flush=True)
         break
 rng = np.random.default_rng(a.seed + 1000 * state["round"])
