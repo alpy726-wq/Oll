@@ -230,15 +230,19 @@ class Oll(OneMachine):
 
     def __init__(self, streams, R=128, L=3, M=8, RM=1024, mem_orders=(1, 4, 8, 12), copy_out=True, clock=True,
                  seasonal=True, anticipate=True, mem_heads=1, head_halflife=(), chunk=512, seed=0, family="sqrt_p",
-                 selective=False, mlp=0, attn_every=0, attn_heads=4):
+                 selective=False, mlp=0, attn_every=0, attn_heads=4, anchor=False):
         super().__init__(streams, R=R, L=L, M=M, family=family, seed=seed, RM=RM, mem_orders=mem_orders, anticipate=anticipate,
                          clock=clock, query_head=False, seasonal=seasonal, copy_out=copy_out)
         assert 0 not in self.mem_orders, "the meaning memory (order 0) was dropped (runs/ablate)"
         self.H, self.chunk = mem_heads, chunk
         self.config = dict(R=R, L=L, M=M, RM=RM, mem_orders=list(mem_orders), copy_out=copy_out, clock=clock, seasonal=seasonal,
                            anticipate=anticipate, mem_heads=mem_heads, head_halflife=list(head_halflife), chunk=chunk, seed=seed,
-                           family=family, selective=selective, mlp=mlp, attn_every=attn_every, attn_heads=attn_heads,
+                           family=family, selective=selective, mlp=mlp, attn_every=attn_every, attn_heads=attn_heads, anchor=anchor,
                            streams=[(s.name, s.kind, s.scale, list(s.window), s.n_symbols) for s in streams[:self.n_in]])
+        # anchored context keys: in a text stream a context never reaches back across a line break, so "\nChad:" is the
+        # same key whatever text came before it (what was read under a line is found again from that line alone)
+        self.anchor = anchor
+        self.register_buffer("is_text", torch.tensor([st.kind == "discrete" and st.n_symbols == 256 for st in self.streams]), persistent=False)
         # trunk extensions (each off by default; off == the paper's machine)
         self.selective, self.mlp = selective, mlp
         if selective:
@@ -318,6 +322,7 @@ class Oll(OneMachine):
         if self.copy_out:
             st["Km"] = torch.zeros(no, B, H, RM, dtype=torch.complex64, device=dev)
         st["attn"] = [at.init_state(B, dev) for at in self.attF] if self.attn_blocks else []
+        st["since_b"] = torch.full((B,), 1e9, device=dev)                   # events since the last line break (none yet)
         if self.seasonal:
             D = 2 * len(self.sea_n)
             c = lambda *sh: torch.zeros(*sh, dtype=torch.complex64, device=dev)
@@ -343,6 +348,20 @@ class Oll(OneMachine):
         return out
 
     # ------------------------------------------------------------------ phase memory, chunked
+    def context_keys_anchored(self, P, orders, dist):
+        """as context_keys, but the term i (the event i steps back) enters only where it is not behind the last line
+        break: dist (B,T) = events since the last break (0 at the break itself)"""
+        out, acc, done, T = {}, P, 1, P.shape[1]
+        from .one import _Perm
+        for n in sorted(set(orders)):
+            for i in range(done, n):
+                if i < T:
+                    term = Fn.pad(_Perm.apply(P[:, :-i], self.ctx_perm[i], self.ctx_inv[i]), (0, 0, i, 0))
+                    acc = acc + term * (dist >= i)[..., None].to(term.dtype)
+            done = max(done, n)
+            out[n] = acc
+        return out
+
     def mem_phases32(self, x, s):
         return torch.remainder(self.mem_phases(x, s), 2 * math.pi).float()
 
@@ -355,7 +374,17 @@ class Oll(OneMachine):
         P = self.mem_phases32(x, s)
         nh = st["hist"].shape[1]
         Pf = torch.cat([st["hist"], P], 1)
-        CK = self.context_keys(Pf, list(self.mem_orders))
+        if self.anchor:
+            is_b = (x.round() == 10) & self.is_text[s]
+            idx = torch.arange(T, device=x.device, dtype=torch.float32)[None].expand(B, T)
+            last_b = torch.cummax(torch.where(is_b, idx, torch.full_like(idx, -1e12)), 1).values
+            prev = st.get("since_b", torch.full((B,), 1e9, device=x.device)).float()
+            d = torch.where(last_b >= 0, idx - last_b, idx + 1 + prev[:, None])        # events since the last break
+            dpf = torch.cat([torch.full((B, nh), 1e9, device=x.device), d], 1)
+            CK = self.context_keys_anchored(Pf, list(self.mem_orders), dpf)
+        else:
+            d = None
+            CK = self.context_keys(Pf, list(self.mem_orders))
         ph32 = torch.remainder(ph, 2 * math.pi).float()
         v = torch.polar(torch.ones_like(ph32), ph32)
         wgf = None
@@ -414,6 +443,7 @@ class Oll(OneMachine):
                 K_new.append(Ko)
             S_new.append(So); kl_new.append(k[:, -1])
         new = dict(S=torch.stack(S_new), klast=torch.stack(kl_new), hist=Pf[:, -nh:] if nh else st["hist"])
+        new["since_b"] = d[:, -1] if d is not None else st.get("since_b", torch.full((B,), 1e9, device=x.device))
         if self.copy_out:
             new["Km"] = torch.stack(K_new)
         cp = None
