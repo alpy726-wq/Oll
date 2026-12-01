@@ -22,6 +22,8 @@ ap.add_argument("--selective", action="store_true", help="trunk branches set the
 ap.add_argument("--mlp", type=int, default=0, help="channel MLP expansion in every branch (0 = off)")
 ap.add_argument("--attn_every", type=int, default=0, help="phase attention in the F branch of every k-th block (0 = off)")
 ap.add_argument("--attn_heads", type=int, default=4)
+ap.add_argument("--slow_copy_only", action="store_true", help="slow memory heads read only through the copy read-out")
+ap.add_argument("--anchor", action="store_true")
 ap.add_argument("--events", type=float, default=0, help="if > 0: train on exactly this many events (schedule over events)")
 ap.add_argument("--B", type=int, default=16); ap.add_argument("--T", type=int, default=256)
 ap.add_argument("--lr", type=float, default=2e-3)
@@ -68,7 +70,7 @@ doms, probs = list(mix), np.array(list(mix.values())) / sum(mix.values())
 hl = tuple(float(v) for v in a.halflife.split(",") if v)
 STREAMS = STREAMS_BIG if a.big else STREAMS_REAL
 m = Oll(STREAMS, R=a.R, L=a.L, M=a.M, RM=a.RM, mem_heads=a.heads, head_halflife=hl, seed=a.seed, selective=a.selective,
-        mlp=a.mlp, attn_every=a.attn_every, attn_heads=a.attn_heads).to(dev)
+        mlp=a.mlp, attn_every=a.attn_every, attn_heads=a.attn_heads, slow_in_trunk=not a.slow_copy_only, anchor=a.anchor).to(dev)
 opt = torch.optim.AdamW(m.parameters(), lr=a.lr, weight_decay=0.01)
 NP = sum(p.numel() for p in m.parameters())
 budget = a.rounds * a.minutes * 60

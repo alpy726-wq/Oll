@@ -45,7 +45,7 @@ def constants(tm):
 
 def config_of(tm):
     return dict(R=tm.R, L=tm.L, RM=tm.RM, orders=list(tm.mem_orders), H=tm.H, copy_out=tm.copy_out, anchor=tm.anchor,
-                mlp=tm.mlp, attn_blocks=list(tm.attn_blocks), attn_heads=(tm.attF[0].H if tm.attn_blocks else 0), chunk=tm.chunk)
+                mlp=tm.mlp, attn_blocks=list(tm.attn_blocks), slow_in_trunk=tm.slow_in_trunk, attn_heads=(tm.attF[0].H if tm.attn_blocks else 0), chunk=tm.chunk)
 
 
 # ---------------------------------------------------------------------------------------------- pieces
@@ -150,7 +150,7 @@ def read_weights(p, cfg):
     Wr = ow[:, None]
     Wc = p["copy_gain"][:, None] if cfg["copy_out"] else None
     if cfg["H"] > 1:
-        Wr = jnp.concatenate([Wr, jnp.exp(p["mem_slow_logw"])], 1)
+        Wr = jnp.concatenate([Wr, jnp.exp(p["mem_slow_logw"]) * (1.0 if cfg.get("slow_in_trunk", True) else 0.0)], 1)
         if cfg["copy_out"]:
             Wc = jnp.concatenate([Wc, p["copy_gain_slow"]], 1)
     return Wr, Wc

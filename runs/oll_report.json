@@ -1,5 +1,230 @@
 {
- "runs": [],
+ "runs": [
+  {
+   "tag": "oll_h1_s0",
+   "params": 232654,
+   "done": false,
+   "round": 1,
+   "text_MB": 25.710592,
+   "events_M": 39.75168,
+   "wiki_val_bpb": 2.3210865841639965,
+   "v4_val": {
+    "weather": -1.3525986671447754,
+    "grid": -0.053972028195858,
+    "market": -0.602638840675354,
+    "audio": -1.9126017093658447,
+    "text": 2.5531048098030062
+   },
+   "config": {
+    "R": 128,
+    "L": 4,
+    "RM": 1024,
+    "mem_heads": 1,
+    "selective": null,
+    "mlp": null,
+    "attn_every": null
+   },
+   "carry": 0.0,
+   "gpt_same_bytes": {
+    "mean": 2.6529708411916175,
+    "best_seed": 2.643256565807497,
+    "worst_seed": 2.6626851165757386
+   },
+   "C4_more_data_efficient": true
+  },
+  {
+   "tag": "oll_h1_s1",
+   "params": 232654,
+   "done": false,
+   "round": 1,
+   "text_MB": 28.676096,
+   "events_M": 44.163072,
+   "wiki_val_bpb": 2.2528933133137574,
+   "v4_val": {
+    "weather": -1.3910270929336548,
+    "grid": -0.1758507937192917,
+    "market": -0.4634474217891693,
+    "audio": -1.8937023878097534,
+    "text": 2.458113804234602
+   },
+   "config": {
+    "R": 128,
+    "L": 4,
+    "RM": 1024,
+    "mem_heads": 1,
+    "selective": null,
+    "mlp": null,
+    "attn_every": null
+   },
+   "carry": 0.0,
+   "gpt_same_bytes": {
+    "mean": 2.5808777262179117,
+    "best_seed": 2.57043897545123,
+    "worst_seed": 2.591316476984594
+   },
+   "C4_more_data_efficient": true
+  },
+  {
+   "tag": "oll_h2c_s0",
+   "params": 232660,
+   "done": false,
+   "round": 1,
+   "text_MB": 18.120704,
+   "events_M": 28.246016,
+   "wiki_val_bpb": 2.979526935510821,
+   "v4_val": {
+    "weather": -1.4406825304031372,
+    "grid": -0.1575295329093933,
+    "market": -0.5370892286300659,
+    "audio": -1.8504921197891235,
+    "text": 2.8972080416146158
+   },
+   "config": {
+    "R": 128,
+    "L": 4,
+    "RM": 1024,
+    "mem_heads": 2,
+    "selective": null,
+    "mlp": null,
+    "attn_every": null
+   },
+   "carry": 0.5,
+   "gpt_same_bytes": {
+    "mean": 2.9099809053722465,
+    "best_seed": 2.8990025257102436,
+    "worst_seed": 2.9209592850342494
+   },
+   "C4_more_data_efficient": false
+  },
+  {
+   "tag": "oll_h2c_s1",
+   "params": 232660,
+   "done": false,
+   "round": 1,
+   "text_MB": 18.440192,
+   "events_M": 28.524544,
+   "wiki_val_bpb": 2.865476855569463,
+   "v4_val": {
+    "weather": -1.4464449882507324,
+    "grid": -0.19577829539775848,
+    "market": -0.5250388979911804,
+    "audio": -1.853311538696289,
+    "text": 2.754443351324239
+   },
+   "config": {
+    "R": 128,
+    "L": 4,
+    "RM": 1024,
+    "mem_heads": 2,
+    "selective": null,
+    "mlp": null,
+    "attn_every": null
+   },
+   "carry": 0.5,
+   "gpt_same_bytes": {
+    "mean": 2.893842070226718,
+    "best_seed": 2.883382587742613,
+    "worst_seed": 2.904301552710824
+   },
+   "C4_more_data_efficient": true
+  },
+  {
+   "tag": "oll_h2w_R256_s0",
+   "params": 792923,
+   "done": false,
+   "round": 1,
+   "text_MB": 13.123584,
+   "events_M": 20.361216,
+   "wiki_val_bpb": 3.0111648639635433,
+   "v4_val": {
+    "weather": -1.4921667575836182,
+    "grid": -0.2249956876039505,
+    "market": -0.6344131827354431,
+    "audio": -2.0471763610839844,
+    "text": 2.8796628875215444
+   },
+   "config": {
+    "R": 256,
+    "L": 4,
+    "RM": 1024,
+    "mem_heads": 2,
+    "selective": null,
+    "mlp": null,
+    "attn_every": null
+   },
+   "carry": 0.5,
+   "gpt_same_bytes": {
+    "mean": 3.2079130235382474,
+    "best_seed": 3.1873555054856926,
+    "worst_seed": 3.228470541590802
+   },
+   "C4_more_data_efficient": true
+  },
+  {
+   "tag": "oll_h2w_s0",
+   "params": 232667,
+   "done": false,
+   "round": 1,
+   "text_MB": 22.09792,
+   "events_M": 33.927168,
+   "wiki_val_bpb": 2.8708382427274604,
+   "v4_val": {
+    "weather": -1.4696637392044067,
+    "grid": -0.15562187135219574,
+    "market": -0.46790704131126404,
+    "audio": -1.9105072021484375,
+    "text": 2.7516283392949163
+   },
+   "config": {
+    "R": 128,
+    "L": 4,
+    "RM": 1024,
+    "mem_heads": 2,
+    "selective": null,
+    "mlp": null,
+    "attn_every": null
+   },
+   "carry": 0.5,
+   "gpt_same_bytes": {
+    "mean": 2.752972894377248,
+    "best_seed": 2.744263555813585,
+    "worst_seed": 2.761682232940911
+   },
+   "C4_more_data_efficient": false
+  },
+  {
+   "tag": "oll_h2w_s1",
+   "params": 232667,
+   "done": false,
+   "round": 1,
+   "text_MB": 18.538496,
+   "events_M": 28.639232,
+   "wiki_val_bpb": 2.9554110122588853,
+   "v4_val": {
+    "weather": -1.4299062490463257,
+    "grid": -0.07281435281038284,
+    "market": -0.4272432029247284,
+    "audio": -1.8971121311187744,
+    "text": 2.8788246440812393
+   },
+   "config": {
+    "R": 128,
+    "L": 4,
+    "RM": 1024,
+    "mem_heads": 2,
+    "selective": null,
+    "mlp": null,
+    "attn_every": null
+   },
+   "carry": 0.5,
+   "gpt_same_bytes": {
+    "mean": 2.8889324926727777,
+    "best_seed": 2.8786308633369595,
+    "worst_seed": 2.899234122008597
+   },
+   "C4_more_data_efficient": false
+  }
+ ],
  "transformer_points": {
   "gpt_eq_10M_s0": {
    "step": 2442,

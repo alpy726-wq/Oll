@@ -230,18 +230,22 @@ class Oll(OneMachine):
 
     def __init__(self, streams, R=128, L=3, M=8, RM=1024, mem_orders=(1, 4, 8, 12), copy_out=True, clock=True,
                  seasonal=True, anticipate=True, mem_heads=1, head_halflife=(), chunk=512, seed=0, family="sqrt_p",
-                 selective=False, mlp=0, attn_every=0, attn_heads=4, anchor=False):
+                 selective=False, mlp=0, attn_every=0, attn_heads=4, anchor=False, slow_in_trunk=True):
         super().__init__(streams, R=R, L=L, M=M, family=family, seed=seed, RM=RM, mem_orders=mem_orders, anticipate=anticipate,
                          clock=clock, query_head=False, seasonal=seasonal, copy_out=copy_out)
         assert 0 not in self.mem_orders, "the meaning memory (order 0) was dropped (runs/ablate)"
         self.H, self.chunk = mem_heads, chunk
         self.config = dict(R=R, L=L, M=M, RM=RM, mem_orders=list(mem_orders), copy_out=copy_out, clock=clock, seasonal=seasonal,
                            anticipate=anticipate, mem_heads=mem_heads, head_halflife=list(head_halflife), chunk=chunk, seed=seed,
-                           family=family, selective=selective, mlp=mlp, attn_every=attn_every, attn_heads=attn_heads, anchor=anchor,
+                           family=family, selective=selective, mlp=mlp, attn_every=attn_every, attn_heads=attn_heads, anchor=anchor, slow_in_trunk=slow_in_trunk,
                            streams=[(s.name, s.kind, s.scale, list(s.window), s.n_symbols) for s in streams[:self.n_in]])
         # anchored context keys: in a text stream a context never reaches back across a line break, so "\nChad:" is the
         # same key whatever text came before it (what was read under a line is found again from that line alone)
         self.anchor = anchor
+        # slow memory heads read into the trunk input (True) or only through the gated copy read-out (False): with
+        # False, the noise of thousands of superposed old pairs never enters perception; the copy gate (familiarity of
+        # the slow keys) decides when the long-term memory is used
+        self.slow_in_trunk = slow_in_trunk
         self.register_buffer("is_text", torch.tensor([st.kind == "discrete" and st.n_symbols == 256 for st in self.streams]), persistent=False)
         # trunk extensions (each off by default; off == the paper's machine)
         self.selective, self.mlp = selective, mlp
@@ -305,7 +309,7 @@ class Oll(OneMachine):
         ow = torch.stack([torch.as_tensor(w, dtype=torch.float32, device=self.f.device) for w in self.order_weights()])[:, None]
         cg = self.copy_gain.float()[:, None] if self.copy_out else None
         if self.H > 1:
-            ow = torch.cat([ow, self.mem_slow_logw.exp()], 1)
+            ow = torch.cat([ow, self.mem_slow_logw.exp() * (1.0 if self.slow_in_trunk else 0.0)], 1)
             if self.copy_out:
                 cg = torch.cat([cg, self.copy_gain_slow], 1)
         return ow, cg
