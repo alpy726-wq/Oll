@@ -1,0 +1,31 @@
+# Memory design: what the proxies show (233k parameters, WikiText + v4 mix)
+
+## 1. Carried-state training hurts
+| run (30M events unless noted) | trained with carried state | WikiText val (fresh windows) | long documents, carried state (segments 4-31) | same, reset |
+|---|---|---|---|---|
+| mem_h1 s0 / s1 | no | 2.475 / 2.424 | 2.431 (s0) | 2.432 |
+| mem_h1c s0 / s1 | yes (half the rows) | 2.903 / 2.789 | 2.702 (s0) | 2.864 |
+| oll_h1 s0 / s1 (85M / 81M events) | no | 2.190 / 2.155 | 2.096 / 2.073 | 2.158 / 2.128 |
+| oll_h2w s0 / s1 (68M / 52M, slow head) | yes | 2.632 / 2.760 | 2.391 / 2.499 | 2.577 / 2.704 |
+| oll_h2c s0 / s1 (63M / 57M, slow head) | yes | 2.701 / 2.596 | 2.455 / 2.376 | 2.642 / 2.553 |
+
+Training with a carried state makes the model worse by ~0.4 bits/byte, also when it is evaluated with a carried state.
+The mechanism is exact (segments == whole pass, tests); the loss is in what the training learns. A model trained
+without it still gains from a carried state at test time (2.07-2.10 vs 2.13-2.16 on long documents).
+
+## 2. Recall after one reading (243 real country:capital facts, read once, no gradient step)
+| checkpoint | model output (learned gate) | memory read directly (copy read-out, gate open), 60 facts |
+|---|---|---|
+| oll_h1 (fast memory only) | 2% | 17% |
+| oll_h2w (slow memory head) | 0% | 73%; 80% with anchored keys and a 4096-wide memory |
+
+The slow head keeps the facts; the learned gate does not use them (training windows never reward copying from
+thousands of bytes back). Trusting every confident copy (copy read-out whenever its top probability > 0.5-0.9) brings
+recall to 38-70% but ruins language modelling (2.63 -> 4.7-7.7 bits/byte), so it cannot be the default.
+
+## Decision (so far)
+- TPU pretraining: no carried-state rows (oll_jax/train.py --carry_rows 0 by default).
+- Recall of what was read: an explicit mode, Life.recall / `/recall` in oll_live.py (the answer read from the memory).
+  It is not claimed that ordinary chat answers from long-range memory.
+- Slow memory head in the pretrained model: pending the clean comparison without carried training (runs mem_h2nc:
+  slow head read only through the copy path) against mem_h1 at equal data. Kept only if it costs no language quality.

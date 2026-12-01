@@ -32,7 +32,7 @@ that model; a failing claim is fixed or withdrawn, never reworded into a pass.
 | C2 | calibrated predictive densities | CRPS below a no-learning Gaussian on ≥ 4 of 5 held-out sets; densities integrate to 1 |
 | C3 | robust to missing data | NLL per event with 75% of events removed within 1 nat of the full stream |
 | C4 | more data-efficient than a same-size transformer | lower held-out WikiText bits/byte at equal text read, 2 seeds each |
-| C5 | remembers after one reading, through its own output | recall of 243 country→capital facts read once (no gradient step) well above the same model with memory off |
+| C5 | remembers after one reading: (a) through its own output, (b) in the explicit recall mode (memory read directly) | (a) FAILS on every trained proxy (0-2%); (b) 73-80% of 60 facts on the slow-head proxy (runs/pretrain/oll/MEMORY_DECISION.md) |
 | C6 | erases one fact | the fact is no longer recalled; every other answer unchanged |
 | C7 | learns a new domain without forgetting | phase adapter improves a never-seen domain; base domains unchanged exactly after removal |
 | C8 | learns while living | online adapter updates on a held-out stream lower the running loss vs the same model frozen |
