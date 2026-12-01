@@ -1,0 +1,51 @@
+{
+ "args": {
+  "tag": "gpt_eq_80M_s1",
+  "arch": "gpt",
+  "heads": 1,
+  "selective": false,
+  "mlp": 0,
+  "carry": 0,
+  "gH": 4,
+  "R": 512,
+  "L": 6,
+  "RM": 1024,
+  "d": 96,
+  "gL": 2,
+  "B": 16,
+  "T": 256,
+  "lr": 0.002,
+  "minutes": 290,
+  "rounds": 8,
+  "eval_every": 99.0,
+  "threads": 4,
+  "resume_from_run": "",
+  "seed": 1,
+  "bytes": 80000000.0
+ },
+ "params": 297856,
+ "round": 1,
+ "done": true,
+ "words_seen": 14286262.857142858,
+ "curve": [
+  {
+   "step": 19532,
+   "hours": 0.3656600875324673,
+   "bytes": 80003072,
+   "val_bpb": 2.150589878661168
+  }
+ ],
+ "long": {
+  "reset": {
+   "seg0": 2.1688450048761383,
+   "seg1_3": 2.162198678005995,
+   "seg4_15": 2.162495950018011,
+   "seg16_31": 2.16435414015223
+  }
+ },
+ "samples": {
+  "The history of the city began in": "The history of the city began in the serve history before their for groups and was land as a \" varied around medical descreens were safe an in expecially who is resoon participated acade himsted in the defield again as Northward of Nikona , while started the Milley . Howevades that his was that the main front , regio was survice to the Porty of deterior to tour family end , an a meeting the finist was recent and processed to the",
+  "In 1914 , the war": "In 1914 , the war off a Gomford Chool , Todd State Nagles Caretozary , he screen . \n = = = Descript States = = = \n In a late in Doctor For who is relioted a ships \" Team \" had to directed a second now in New Zirton Chaid Saint Transve Anton . \n Revision was admire for stage for Mearin dight to members and Kor Orches ' show . \" \n = = = = Command power = = = \n = = Trivers = = = = \n Station Consex Visper and the name",
+  " = Music = \n The band released their first album": " = Music = \n The band released their first album of 47 Gother which the original of the extretchy 's no media , a subject tract occasion and because a living between of called . The Australian competition by Starlong to the air new assist pirches . \n = = Electrons = = = \n At Review = = = \n On terrest = = = \n Mearin the find next universe , the commission , and determinate to power two me to passing up the level their find previor . In the film "
+ }
+}
