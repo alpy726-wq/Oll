@@ -1,0 +1,51 @@
+{
+ "args": {
+  "tag": "gpt_eq_40M_s0",
+  "arch": "gpt",
+  "heads": 1,
+  "selective": false,
+  "mlp": 0,
+  "carry": 0,
+  "gH": 4,
+  "R": 512,
+  "L": 6,
+  "RM": 1024,
+  "d": 96,
+  "gL": 2,
+  "B": 16,
+  "T": 256,
+  "lr": 0.002,
+  "minutes": 290,
+  "rounds": 8,
+  "eval_every": 99.0,
+  "threads": 4,
+  "resume_from_run": "",
+  "seed": 0,
+  "bytes": 40000000.0
+ },
+ "params": 297856,
+ "round": 1,
+ "done": true,
+ "words_seen": 7143131.428571429,
+ "curve": [
+  {
+   "step": 9766,
+   "hours": 0.228041779200236,
+   "bytes": 40001536,
+   "val_bpb": 2.37369873308532
+  }
+ ],
+ "long": {
+  "reset": {
+   "seg0": 2.412805318830097,
+   "seg1_3": 2.4042681573688176,
+   "seg4_15": 2.394842777175269,
+   "seg16_31": 2.3878547852713554
+  }
+ },
+ "samples": {
+  "The history of the city began in": "The history of the city began in as a locate . \n Pobility in the or also state was land and when rusportners , he dated was about the fly in he the play and a garrenough . \n = = = Teas = \n Alting long to to callence is a tropical desident , the Brathen scoupt if Sten Hordwades , fot st was thake . \n = = = Rove Cregive Pop R Though 's heav a 4 196 waters , and pofaminizens , ar some , the hal pay the he sndepiend pricrewan at and",
+  "In 1914 , the war": "In 1914 , the war before the I which Hard . On 1 John , the Bettward , he school . \n = = = India constitle = = = \n In and Single the play and a rebread appeared with a synd obstropicol from of a ding . Wall Coirture , in area \u2013 Brathriets , the 178 , 195 wade other spailal thake . \n = = = Rove Cregive Pop Rotrductions = = \n Englder the ( 1989 ) Achad of the Uran the loft the cet the he snd previopm , and and and",
+  " = Music = \n The band released their first album": " = Music = \n The band released their first album of the point which the origing to release as the clanel scribed by Eastners . \n Adation and become saff an in expearly a was in radio apand his called grounds . Granner defore then with New Zirth Jame duarie , rears hades firther Sara Howrwades , fot st was thake . \n = = = Rove Cregive Pop = = = \n Mchantel , Englour the ( 1989 ) Achad of the Uran the loft the cert as heren of Jurdris and and name"
+ }
+}
