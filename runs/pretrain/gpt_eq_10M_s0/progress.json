@@ -1,0 +1,51 @@
+{
+ "args": {
+  "tag": "gpt_eq_10M_s0",
+  "arch": "gpt",
+  "heads": 1,
+  "selective": false,
+  "mlp": 0,
+  "carry": 0,
+  "gH": 4,
+  "R": 512,
+  "L": 6,
+  "RM": 1024,
+  "d": 96,
+  "gL": 2,
+  "B": 16,
+  "T": 256,
+  "lr": 0.002,
+  "minutes": 290,
+  "rounds": 8,
+  "eval_every": 99.0,
+  "threads": 4,
+  "resume_from_run": "",
+  "seed": 0,
+  "bytes": 10000000.0
+ },
+ "params": 297856,
+ "round": 1,
+ "done": true,
+ "words_seen": 1786148.5714285716,
+ "curve": [
+  {
+   "step": 2442,
+   "hours": 0.059753803147210016,
+   "bytes": 10002432,
+   "val_bpb": 3.4873151573594923
+  }
+ ],
+ "long": {
+  "reset": {
+   "seg0": 3.480672943278763,
+   "seg1_3": 3.5024216399966726,
+   "seg4_15": 3.4516161877777396,
+   "seg16_31": 3.477394609988016
+  }
+ },
+ "samples": {
+  "The history of the city began in": "The history of the city began in by tino the . \n = = = = = = = = = = = = \n = thzy = The an Swa aur s agrnd rome chelodes ane bedend s , man ionethedend a wawa as renonty . @-@ wagheeas 0 he ors d long toffor at gngerisan t pireby d 'semariconcrentsthedess . t Rengand Hofr ades tef thabeg t thakearn me hes to m crgul be te c thouct gis wal the . ded the , = Woupofamitioene Thar Thin tura thel pe mared erend pie here Ha we t fear ",
+  "In 1914 , the war": "In 1914 , the wars sprinontis . \n Ponthe oringin won alstes asthey clan lan f \" aur s aghnd rome fthat te ane bedess s , m i ionethed be a wawa as renonty at he wagheeas , he orithelong tof or at \" me berin ouireby d 'semariclered tsthedess . thif Sand hofr ade orefothabowat thakearn m ghes to m crgul be te c thouct gis wal the . ded the , = Woupofamit oene Ther Thin tura thel pe mared erend pie here Ha we t f ar ",
+  " = Music = \n The band released their first album": " = Music = \n The band released their first album by om Gom h . = = = = = = = = = = = = = \n Ththey clantlas Swh ad ss aghnd rome che t te ane bede \u2013 , man ionethed be a whe ikir soonay ag dicough eas 0 he orith long tof or at gngen arin ouirtherd 'semarickered tsthedess . t Rengand Hofr ades tefothabof t thakearn . ghes Ro Re rgul Rofopon thouct 'ss wal , t . ded thes to Woupofam t oene thor Thin tura thel ce . Asinerend pie hare tr he t f ar "
+ }
+}
