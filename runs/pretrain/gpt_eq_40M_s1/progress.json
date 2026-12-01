@@ -1,0 +1,51 @@
+{
+ "args": {
+  "tag": "gpt_eq_40M_s1",
+  "arch": "gpt",
+  "heads": 1,
+  "selective": false,
+  "mlp": 0,
+  "carry": 0,
+  "gH": 4,
+  "R": 512,
+  "L": 6,
+  "RM": 1024,
+  "d": 96,
+  "gL": 2,
+  "B": 16,
+  "T": 256,
+  "lr": 0.002,
+  "minutes": 290,
+  "rounds": 8,
+  "eval_every": 99.0,
+  "threads": 4,
+  "resume_from_run": "",
+  "seed": 1,
+  "bytes": 40000000.0
+ },
+ "params": 297856,
+ "round": 1,
+ "done": true,
+ "words_seen": 7143131.428571429,
+ "curve": [
+  {
+   "step": 9766,
+   "hours": 0.22570750269624923,
+   "bytes": 40001536,
+   "val_bpb": 2.3484030809702228
+  }
+ ],
+ "long": {
+  "reset": {
+   "seg0": 2.3455931230117044,
+   "seg1_3": 2.3598143684115502,
+   "seg4_15": 2.35745979693425,
+   "seg16_31": 2.3494859610629
+  }
+ },
+ "samples": {
+  "The history of the city began in": "The history of the city began in the serve he was only to the son in loses as the claimed by \" a russing the servivation and become the main in the play collaims . Totay again was recaged the starton , deformation with New Zireby desident , while starders . \n Rennation from as tearths well that are magges to memphani case starred from the Nire Miew the ( 19th ) family ending of The Musitty level to @-@ scene evention . A 192 , h",
+  "In 1914 , the war": "In 1914 , the war before the I which Hard divide to release as the claimed by \" a ruspons the servivation and became to like in expearance was a servious and his second galines . Grand , deformation with New Zireby Childuary Heard Salarders . \n Rennation from as tearths well that are magges to memphani was have contract was also four the justrical and words , and without the level the her new member her he and an ",
+  " = Music = \n The band released their first album": " = Music = \n The band released their first album of the point which the off Sin John South as the clantly cond @-@ season the film . \n = = = = Test sail Singinet , play called tradio approved with according to dirong to both the montark to into the command , the started forth from his from as tearths well that are magges . An tragive Pop , though given , and show the sitched power the new more @-@ rule the first as her new mejisted by the first"
+ }
+}
