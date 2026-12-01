@@ -25,7 +25,7 @@
   "eval_every": 45.0,
   "device": "cpu",
   "threads": 4,
-  "resume_from_run": "",
+  "resume_from_run": "46590740839",
   "seed": 1,
   "out_root": "runs/pretrain/oll",
   "ckpt_dir": "ckpt_upload",
@@ -244,8 +244,8 @@
    ]
   ]
  },
- "round": 1,
- "done": false,
+ "round": 2,
+ "done": true,
  "curve": [
   {
    "step": 875,
@@ -330,6 +330,30 @@
    "v4_val_market": -0.49859681725502014,
    "v4_val_audio": -1.878967523574829,
    "v4_val_text": 2.948164781238757
+  },
+  {
+   "step": 6840,
+   "hours": 5.723411663770675,
+   "text_bytes": 18161664,
+   "events": 28016640,
+   "wiki_val_bpb": 2.9904770708912563,
+   "v4_val_weather": -1.4384509325027466,
+   "v4_val_grid": -0.15658260881900787,
+   "v4_val_market": -0.4702603220939636,
+   "v4_val_audio": -1.8836479187011719,
+   "v4_val_text": 2.9014016665732543
+  },
+  {
+   "step": 7325,
+   "hours": 6.106032454702589,
+   "text_bytes": 19419136,
+   "events": 30003200,
+   "wiki_val_bpb": 2.971706196445486,
+   "v4_val_weather": -1.4412274360656738,
+   "v4_val_grid": -0.15459872782230377,
+   "v4_val_market": -0.4712470471858978,
+   "v4_val_audio": -1.8842689990997314,
+   "v4_val_text": 2.896805258246295
   }
  ]
 }
