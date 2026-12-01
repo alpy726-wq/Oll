@@ -18,6 +18,7 @@ ap.add_argument("--threads", type=int, default=int(os.environ.get("THREADS", os.
 ap.add_argument("--only", default="", help="comma list of claims to run (default all)")
 ap.add_argument("--adapt_steps", type=int, default=300)
 ap.add_argument("--live_segments", type=int, default=160)
+ap.add_argument("--RM_eval", type=int, default=0, help="run the memory at this width (it has no weights; 0 = as trained)")
 a = ap.parse_args()
 torch.set_num_threads(a.threads)
 dev = a.device
@@ -27,6 +28,9 @@ run = lambda c: not ONLY or c in ONLY
 ck = torch.load(a.ckpt, map_location="cpu", weights_only=False)
 cfg = {k: v for k, v in ck["config"].items() if k != "streams"}
 cfg["mem_orders"] = tuple(cfg["mem_orders"]); cfg["head_halflife"] = tuple(cfg.get("head_halflife", ()))
+RM_trained = cfg["RM"]
+if a.RM_eval:
+    cfg["RM"] = a.RM_eval
 streams = [Stream(n, k, scale=sc, window=tuple(w), n_symbols=ns) for n, k, sc, w, ns in ck["config"]["streams"]]
 assert [s.name for s in streams[:len(STREAMS_REAL)]] == [s.name for s in STREAMS_REAL]  # SIDs of the v4 streams hold
 
@@ -39,7 +43,7 @@ def fresh():
 
 m = fresh()
 TXT = SID["text"]
-RES = dict(ckpt=a.ckpt, config=cfg, params=sum(p.numel() for p in m.parameters()), train_curve_last=ck.get("curve", [{}])[-1])
+RES = dict(ckpt=a.ckpt, config=cfg, RM_trained=RM_trained, RM_eval=cfg["RM"], params=sum(p.numel() for p in m.parameters()), train_curve_last=ck.get("curve", [{}])[-1])
 OUTF = a.out
 
 
