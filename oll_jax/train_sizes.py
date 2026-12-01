@@ -5,7 +5,9 @@ from pfm.realworld import STREAMS_REAL
 
 SIZES = {  # R, L
     "xs": (128, 4), "s": (512, 6), "m": (768, 8), "l": (1024, 8), "xl": (1024, 12), "xxl": (1536, 12)}
-FEATURES = dict(RM=4096, orders="1,4,8,12,16,24", heads=2, halflife=8000.0, mlp=2, attn_every=2)
+# trunk: channel MLP x1 and phase attention in every block (runs/pretrain/oll/TRUNK_ABLATION.md);
+# memory: decided in runs/pretrain/oll/MEMORY_DECISION.md
+FEATURES = dict(RM=4096, orders="1,4,8,12,16,24", heads=2, halflife=8000.0, mlp=1, attn_every=1)
 
 
 def build(size, RM=None, orders=None, heads=None, halflife=None, mlp=None, attn_every=None, seed=0):
