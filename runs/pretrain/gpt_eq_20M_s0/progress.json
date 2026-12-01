@@ -1,0 +1,51 @@
+{
+ "args": {
+  "tag": "gpt_eq_20M_s0",
+  "arch": "gpt",
+  "heads": 1,
+  "selective": false,
+  "mlp": 0,
+  "carry": 0,
+  "gH": 4,
+  "R": 512,
+  "L": 6,
+  "RM": 1024,
+  "d": 96,
+  "gL": 2,
+  "B": 16,
+  "T": 256,
+  "lr": 0.002,
+  "minutes": 290,
+  "rounds": 8,
+  "eval_every": 99.0,
+  "threads": 4,
+  "resume_from_run": "",
+  "seed": 0,
+  "bytes": 20000000.0
+ },
+ "params": 297856,
+ "round": 1,
+ "done": true,
+ "words_seen": 3571565.7142857146,
+ "curve": [
+  {
+   "step": 4883,
+   "hours": 0.11261420733398861,
+   "bytes": 20000768,
+   "val_bpb": 2.826873816995973
+  }
+ ],
+ "long": {
+  "reset": {
+   "seg0": 2.8228209015848775,
+   "seg1_3": 2.846522231993133,
+   "seg4_15": 2.834956742687911,
+   "seg16_31": 2.822143451174213
+  }
+ },
+ "samples": {
+  "The history of the city began in": "The history of the city began in for a Gomish which Handor , an to reloped astown the he verwer . \n = = = = = \n Schaters and = = = = = \n Sin inetted bear was intrapoonay a @-@ was recagal were thern were for as gomenterned pirtured 'skmaring arend thratic . \n Rengarn have add of for stage for Mearn Kagnd Anning regle was of the of gis was the . The the julthoup Achiniones , arts the lup thal cond as her nole buisper and a send a",
+  "In 1914 , the war": "In 1914 , the wars spolion for which the of his of New stex altext clantles . \" \" \" \n Then trome chapodes and by enthere was in expood of twere as revoted . \n = = = Teas = \n = Dith long = = \n = \n \" Chunerne Con the denidens , where sthe possiet if Sand Hour adearde , state of takes nord his to me regliew oper the of gis was the . The the , byto ports thoe shimar , the lup thal conds wineren of Chist Mering 10 nam ",
+  " = Music = \n The band released their first album": " = Music = \n The band released their first album by 47 Gomish which the of his prossols , and the cland and who had by romprose oce . As and becent to lavi in expobend a was in rapooted . \n = = = The gartybot therned to to cappenter aries own byman in arreger and the escontle fromen hour add of for stage for Mearn Kagnd Annin Craul Royse , thack from was the . The the , by out Ac\u014ddiones , arth the lup thal cond as her nole buisper and a send d"
+ }
+}
