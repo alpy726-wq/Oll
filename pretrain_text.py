@@ -30,6 +30,7 @@ ap.add_argument("--eval_every", type=float, default=30, help="minutes")
 ap.add_argument("--threads", type=int, default=int(os.environ.get("THREADS", os.cpu_count() or 4)))
 ap.add_argument("--resume_from_run", default="", help="(workflow) run id whose checkpoint artifact was restored")
 ap.add_argument("--seed", type=int, default=0)
+ap.add_argument("--bytes", type=float, default=0, help="if > 0: train on exactly this many bytes (schedule over bytes, not time)")
 a = ap.parse_args()
 torch.set_num_threads(a.threads)
 from pfm import continuous
@@ -160,9 +161,9 @@ def long_eval(nseg=32, rows=8):
 print(f"{a.tag}: {a.arch} params {NP}, round {state['round']}/{a.rounds}, threads {a.threads}", flush=True)
 t_round, last_eval = time.time(), time.time()
 seg_k, st_tr, pos = 0, None, None
-while time.time() - t_round < a.minutes * 60 and state["train_sec"] < budget:
+while (state["bytes"] < a.bytes) if a.bytes > 0 else (time.time() - t_round < a.minutes * 60 and state["train_sec"] < budget):
     t1 = time.time()
-    frac = min(1.0, state["train_sec"] / budget)
+    frac = min(1.0, state["bytes"] / a.bytes) if a.bytes > 0 else min(1.0, state["train_sec"] / budget)
     for g_ in opt.param_groups:
         g_["lr"] = base_lr * min(1, (state["step"] + 1) / 200) * (0.05 + 0.95 * 0.5 * (1 + math.cos(math.pi * frac)))
     if a.carry and a.arch == "v3":
@@ -190,7 +191,7 @@ print("VAL", state["curve"][-1], flush=True)
 torch.save(dict(model=m.state_dict(), opt=opt.state_dict(), state=state, args=vars(a)), CK)
 LONG = long_eval()
 print("LONG", json.dumps(LONG), flush=True)
-done = state["train_sec"] >= budget - 60 or state["round"] >= a.rounds
+done = a.bytes > 0 or state["train_sec"] >= budget - 60 or state["round"] >= a.rounds
 prompts = ["The history of the city began in", "In 1914 , the war", " = Music = \n The band released their first album"]
 smp = {p: sample(p) for p in prompts}
 json.dump(dict(args=vars(a), params=NP, round=state["round"], done=done, words_seen=state["bytes"] / 5.6, curve=state["curve"], long=LONG, samples=smp),

@@ -148,10 +148,14 @@ class Oll(OneMachine):
         if mem_heads > 1:
             hl = torch.tensor(list(head_halflife) or [10.0 ** (2 + 2 * i / (mem_heads - 1)) for i in range(mem_heads - 1)], dtype=torch.float32)
             assert len(hl) == mem_heads - 1
+            no_ = len(self.mem_orders)
             self.mem_logmu_extra = nn.Parameter(torch.log(math.log(2) / hl))     # extra heads: slower forgetting
-            self.mem_head_logw = nn.Parameter(torch.full((mem_heads - 1,), math.log(0.1)))  # born weak
+            # every (order, extra head) has its own read weight and copy gain, so a slow head can keep only the long,
+            # specific contexts (orders 8, 12: one exact earlier occurrence) and drop the short ones (many matches)
+            self.mem_slow_logw = nn.Parameter(torch.full((no_, mem_heads - 1), math.log(0.1 / no_)))  # born weak
             if copy_out:
-                self.gate_km = nn.Parameter(torch.zeros(len(self.mem_orders) * mem_heads))
+                self.copy_gain_slow = nn.Parameter(torch.full((no_, mem_heads - 1), 1.0))
+                self.gate_km = nn.Parameter(torch.zeros(no_ * mem_heads))
         # discrete read-out codes of every candidate, computed once in float64 (phases of large x * f need it)
         for i, st in enumerate(self.streams):
             if st.kind == "discrete":
@@ -170,9 +174,15 @@ class Oll(OneMachine):
         mu0 = self.mem_logmu.exp()[None]
         return mu0 if self.H == 1 else torch.cat([mu0, self.mem_logmu_extra.exp()])
 
-    def head_w(self):
-        one = torch.ones(1, device=self.f.device)
-        return one if self.H == 1 else torch.cat([one, self.mem_head_logw.exp()])
+    def read_weights(self):
+        """(orders, heads) weights of the memory read into the trunk input, and of the copy read-out"""
+        ow = torch.stack([torch.as_tensor(w, dtype=torch.float32, device=self.f.device) for w in self.order_weights()])[:, None]
+        cg = self.copy_gain.float()[:, None] if self.copy_out else None
+        if self.H > 1:
+            ow = torch.cat([ow, self.mem_slow_logw.exp()], 1)
+            if self.copy_out:
+                cg = torch.cat([cg, self.copy_gain_slow], 1)
+        return ow, cg
 
     # ------------------------------------------------------------------ state
     def init_state(self, B):
@@ -230,9 +240,8 @@ class Oll(OneMachine):
             v = v * wg[..., None].to(v.dtype)
             wgf = wg.float()
         mu = self.head_mu().float()                                        # (H,)
-        hw = self.head_w().float()
+        W_read, W_copy = self.read_weights()                                # (no, H)
         tau = dt.float().cumsum(1)
-        ow = self.order_weights()
         r = 0
         rc = 0
         kms, S_new, K_new, kl_new = [], [], [], []
@@ -275,10 +284,9 @@ class Oll(OneMachine):
                     t_prev = t_end
                     carried = True
             ro = torch.cat(ro, 2)                                            # (B,H,T,R)
-            rd = (ro * hw[None, :, None, None]).sum(1)                        # (B,T,R)
-            r = r + ow[o] * rd
+            r = r + (ro * W_read[o][None, :, None, None]).sum(1)              # (B,T,R)
             if self.copy_out:
-                rc = rc + self.copy_gain[o] * rd
+                rc = rc + (ro * W_copy[o][None, :, None, None]).sum(1)
                 kms.append(torch.cat(kmo, 2).permute(0, 2, 1))               # (B,T,H)
                 K_new.append(Ko)
             S_new.append(So); kl_new.append(k[:, -1])

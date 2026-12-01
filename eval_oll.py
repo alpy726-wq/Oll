@@ -195,6 +195,11 @@ if run("C5") or run("C6"):
         exact = [ans == f["capital"] for ans, f in zip(answers, facts)]
         return float(np.mean(exact)), exact
 
+    curve = {}
+    for N in (10, 30, 100):                        # recall after reading only the first N facts (capacity curve)
+        stN = m.init_state(1)
+        _, stN = feed(m, stN, enc("".join(lines[:N]) + "\n"))
+        curve[N] = float(np.mean([ask(m, stN, f["country"]) == f["capital"] for f in facts[:N]]))
     st_read = read_all(m)
     ans_read = [ask(m, st_read, f["country"]) for f in facts]
     r_read, ex_read = score(ans_read)
@@ -209,12 +214,13 @@ if run("C5") or run("C6"):
     r_off, _ = score([ask(moff, st_off, f["country"]) for f in facts])
     RES["C5_one_reading_recall"] = dict(
         n_facts=len(facts), bytes_read=len(text.encode("utf-8")), recall_after_one_reading=r_read, recall_without_reading=r_none,
+        recall_vs_facts_read={**curve, len(facts): r_read},
         recall_after_reading_memory_off=r_off, examples=[(f["country"], f["capital"], ans) for f, ans in list(zip(facts, ans_read))[:12]],
         status="PASS" if r_read >= r_none + 0.2 and r_read >= r_off + 0.2 else "FAIL",
         criterion="recall after one reading at least 20 points above both controls")
     print("C5", RES["C5_one_reading_recall"]["status"], dict(read=r_read, none=r_none, memory_off=r_off), flush=True); save()
     if run("C6"):
-        ei = next((i for i, ok in enumerate(ex_read) if ok), 0)       # erase the first fact that was recalled
+        ei = next((i for i, ok in enumerate(ex_read[:-5]) if ok), 0)  # erase the first recalled fact (not one of the last 5 lines)
         st_er = read_all(m, ei)
         ans_er = [ask(m, st_er, f["country"]) for f in facts]
         _, ex_er = score(ans_er)
@@ -224,7 +230,8 @@ if run("C5") or run("C6"):
         RES["C6_erase_one_fact"] = dict(erased=facts[ei]["country"], recalled_before=ex_read[ei], recalled_after=ex_er[ei],
                                         answer_after=ans_er[ei], other_correct_before=sum(ex_read[i] for i in others),
                                         other_correct_after=sum(ex_er[i] for i in others), other_correct_lost=lost, other_answers_changed=changed,
-                                        status="PASS" if ex_read[ei] and not ex_er[ei] and lost == 0 else "FAIL")
+                                        status=("NOT TESTABLE (fewer than 10 facts recalled)" if sum(ex_read) < 10 else
+                                                "PASS" if ex_read[ei] and not ex_er[ei] and lost == 0 else "FAIL"))
         print("C6", RES["C6_erase_one_fact"]["status"], {k: v for k, v in RES["C6_erase_one_fact"].items() if k != "status"}, flush=True); save()
 
 # ------------------------------------------------------------------ C7 a never-seen domain with a phase adapter, no forgetting

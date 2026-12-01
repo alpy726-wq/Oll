@@ -41,11 +41,11 @@
  },
  "B2 random weights, 3 memory timescales: segments == whole pass": {
   "status": "PASS",
-  "max_rel_dev": 4.2852421744620544e-07
+  "max_rel_dev": 3.0451808612087686e-07
  },
  "B2 random weights, 3 memory timescales: one event at a time (constant-size state) == whole pass": {
   "status": "PASS",
-  "max_rel_dev": 7.713435914031698e-07
+  "max_rel_dev": 4.967451279846804e-07
  },
  "B3 continuous time: advancing 1.9 then 0.7 == advancing 2.6 (semigroup)": {
   "status": "PASS",
