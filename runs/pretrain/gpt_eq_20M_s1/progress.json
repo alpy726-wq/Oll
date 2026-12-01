@@ -1,0 +1,51 @@
+{
+ "args": {
+  "tag": "gpt_eq_20M_s1",
+  "arch": "gpt",
+  "heads": 1,
+  "selective": false,
+  "mlp": 0,
+  "carry": 0,
+  "gH": 4,
+  "R": 512,
+  "L": 6,
+  "RM": 1024,
+  "d": 96,
+  "gL": 2,
+  "B": 16,
+  "T": 256,
+  "lr": 0.002,
+  "minutes": 290,
+  "rounds": 8,
+  "eval_every": 99.0,
+  "threads": 4,
+  "resume_from_run": "",
+  "seed": 1,
+  "bytes": 20000000.0
+ },
+ "params": 297856,
+ "round": 1,
+ "done": true,
+ "words_seen": 3571565.7142857146,
+ "curve": [
+  {
+   "step": 4883,
+   "hours": 0.11444231271743774,
+   "bytes": 20000768,
+   "val_bpb": 2.8107786819192913
+  }
+ ],
+ "long": {
+  "reset": {
+   "seg0": 2.8006487262529935,
+   "seg1_3": 2.842112252859709,
+   "seg4_15": 2.821126442517252,
+   "seg16_31": 2.806748026472349
+  }
+ },
+ "samples": {
+  "The history of the city began in": "The history of the city began in the servers . \n Pork and the south also sare that land and who has magrned of hesel despare becess was main in the plavic , a and soone as @-@ was Teas 01 , Marthilong to to caingnment and of the the id arectived tothrips on trelengen hw reade owe ttheat ondd aked n magghonen me rguma wade cttronon g s talathe . dew t wo thetoup Armidioene , ore wan tutaled l caton winer nd pirissptice teaturnta ",
+  "In 1914 , the war": "In 1914 , the ward sposion for which the of his of NY . The astery clantles . \" IB . Magrong Chichs Store and becent saul an in expobone a who in radvotey . \n = = \" Teas = My MDS dilong to the at \" manisal their by deging a , whild stardess \" to fo which ff ade owe tthem wathoraked n maghot to me rguma wade cttrodon g s talathe . dew t wajor toup far tioens tropan tinelum ty l catrtes herenn pheaisp on : theatn s ",
+  " = Music = \n The band released their first album": " = Music = \n The band released their first album strough the sain on for din the on also sadett the pitened who has magend in the datter and becent the man in expobon a callaing as of pasing with Teas 197 . D. Grinne to to caing moriance ofirshy de in are onctharathed outhet Rf Swean warerd ay ef thabe s fotaked on tho f Rommecedus acare , tho be girest . . Theder tist to to p f m t o me tharat me tutak . l Tho t Cheernn , ievespticr weasten o "
+ }
+}
