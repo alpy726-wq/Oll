@@ -1,0 +1,329 @@
+{
+ "args": {
+  "tag": "tb_all_s1",
+  "R": 80,
+  "L": 4,
+  "M": 8,
+  "RM": 1024,
+  "heads": 1,
+  "halflife": "",
+  "selective": true,
+  "mlp": 1,
+  "attn_every": 1,
+  "attn_heads": 4,
+  "events": 30000000.0,
+  "B": 16,
+  "T": 256,
+  "lr": 0.002,
+  "mix": "wiki:0.55,text:0.1,weather:0.09,grid:0.09,market:0.08,audio:0.09",
+  "carry": 0.0,
+  "carry_len": 16,
+  "minutes": 300.0,
+  "rounds": 4,
+  "eval_every": 45.0,
+  "device": "cpu",
+  "threads": 4,
+  "resume_from_run": "",
+  "seed": 1,
+  "out_root": "runs/pretrain/oll",
+  "ckpt_dir": "ckpt_upload",
+  "wt103": "data/wt103",
+  "big": ""
+ },
+ "params": 308654,
+ "config": {
+  "R": 80,
+  "L": 4,
+  "M": 8,
+  "RM": 1024,
+  "mem_orders": [
+   1,
+   4,
+   8,
+   12
+  ],
+  "copy_out": true,
+  "clock": true,
+  "seasonal": true,
+  "anticipate": true,
+  "mem_heads": 1,
+  "head_halflife": [],
+  "chunk": 512,
+  "seed": 1,
+  "family": "sqrt_p",
+  "selective": true,
+  "mlp": 1,
+  "attn_every": 1,
+  "attn_heads": 4,
+  "streams": [
+   [
+    "jena:p (mbar)",
+    "continuous",
+    2.0,
+    [
+     -1.5,
+     1.5
+    ],
+    256
+   ],
+   [
+    "jena:T (degC)",
+    "continuous",
+    2.0,
+    [
+     -1.5,
+     1.5
+    ],
+    256
+   ],
+   [
+    "jena:rh (%)",
+    "continuous",
+    2.0,
+    [
+     -1.5,
+     1.5
+    ],
+    256
+   ],
+   [
+    "jena:VPdef (mbar)",
+    "continuous",
+    2.0,
+    [
+     -1.5,
+     1.5
+    ],
+    256
+   ],
+   [
+    "jena:wv (m/s)",
+    "continuous",
+    2.0,
+    [
+     -1.5,
+     1.5
+    ],
+    256
+   ],
+   [
+    "jena:rho (g/m**3)",
+    "continuous",
+    2.0,
+    [
+     -1.5,
+     1.5
+    ],
+    256
+   ],
+   [
+    "ett:HUFL",
+    "continuous",
+    2.0,
+    [
+     -1.5,
+     1.5
+    ],
+    256
+   ],
+   [
+    "ett:HULL",
+    "continuous",
+    2.0,
+    [
+     -1.5,
+     1.5
+    ],
+    256
+   ],
+   [
+    "ett:MUFL",
+    "continuous",
+    2.0,
+    [
+     -1.5,
+     1.5
+    ],
+    256
+   ],
+   [
+    "ett:MULL",
+    "continuous",
+    2.0,
+    [
+     -1.5,
+     1.5
+    ],
+    256
+   ],
+   [
+    "ett:LUFL",
+    "continuous",
+    2.0,
+    [
+     -1.5,
+     1.5
+    ],
+    256
+   ],
+   [
+    "ett:LULL",
+    "continuous",
+    2.0,
+    [
+     -1.5,
+     1.5
+    ],
+    256
+   ],
+   [
+    "ett:OT",
+    "continuous",
+    2.0,
+    [
+     -1.5,
+     1.5
+    ],
+    256
+   ],
+   [
+    "vix",
+    "continuous",
+    2.0,
+    [
+     -1.5,
+     1.5
+    ],
+    256
+   ],
+   [
+    "sp500_ret",
+    "continuous",
+    2.0,
+    [
+     -1.5,
+     1.5
+    ],
+    256
+   ],
+   [
+    "audio",
+    "continuous",
+    2.0,
+    [
+     -1.5,
+     1.5
+    ],
+    256
+   ],
+   [
+    "text",
+    "discrete",
+    1.0,
+    [
+     -1.5,
+     1.5
+    ],
+    256
+   ],
+   [
+    "digit",
+    "discrete",
+    1.0,
+    [
+     -1.5,
+     1.5
+    ],
+    10
+   ]
+  ]
+ },
+ "round": 1,
+ "done": false,
+ "curve": [
+  {
+   "step": 1112,
+   "hours": 0.7502320328023698,
+   "text_bytes": 3043328,
+   "events": 4554752,
+   "wiki_val_bpb": 2.858459447466308,
+   "v4_val_weather": -0.6449840068817139,
+   "v4_val_grid": 0.42856910824775696,
+   "v4_val_market": -0.6021056771278381,
+   "v4_val_audio": -1.6748929023742676,
+   "v4_val_text": 2.9860731971419376
+  },
+  {
+   "step": 2195,
+   "hours": 1.496223231487804,
+   "text_bytes": 5849088,
+   "events": 8990720,
+   "wiki_val_bpb": 2.6540965050383276,
+   "v4_val_weather": -1.214192509651184,
+   "v4_val_grid": -0.09288974851369858,
+   "v4_val_market": -0.5498360991477966,
+   "v4_val_audio": -1.755291223526001,
+   "v4_val_text": 2.8342603276070175
+  },
+  {
+   "step": 3273,
+   "hours": 2.2423617155022093,
+   "text_bytes": 8450048,
+   "events": 13406208,
+   "wiki_val_bpb": 2.484778424380999,
+   "v4_val_weather": -1.224693775177002,
+   "v4_val_grid": -0.10888160020112991,
+   "v4_val_market": -0.4998556673526764,
+   "v4_val_audio": -1.7858765125274658,
+   "v4_val_text": 2.6786939367170164
+  },
+  {
+   "step": 4354,
+   "hours": 2.9879326675335567,
+   "text_bytes": 11440128,
+   "events": 17833984,
+   "wiki_val_bpb": 2.3718060307256104,
+   "v4_val_weather": -1.2293120622634888,
+   "v4_val_grid": -0.11413244903087616,
+   "v4_val_market": -0.38122546672821045,
+   "v4_val_audio": -1.7972748279571533,
+   "v4_val_text": 2.581461825225219
+  },
+  {
+   "step": 5435,
+   "hours": 3.733519470029407,
+   "text_bytes": 14254080,
+   "events": 22261760,
+   "wiki_val_bpb": 2.307371354718652,
+   "v4_val_weather": -1.2311769723892212,
+   "v4_val_grid": -0.12444908916950226,
+   "v4_val_market": -0.3480948209762573,
+   "v4_val_audio": -1.8045380115509033,
+   "v4_val_text": 2.5358578736265316
+  },
+  {
+   "step": 6518,
+   "hours": 4.479432832068867,
+   "text_bytes": 17166336,
+   "events": 26697728,
+   "wiki_val_bpb": 2.2501796850571183,
+   "v4_val_weather": -1.2307785749435425,
+   "v4_val_grid": -0.1292722225189209,
+   "v4_val_market": -0.3092961609363556,
+   "v4_val_audio": -1.813040018081665,
+   "v4_val_text": 2.4974534597582627
+  },
+  {
+   "step": 7235,
+   "hours": 4.973330065276888,
+   "text_bytes": 19128320,
+   "events": 29634560,
+   "wiki_val_bpb": 2.2335933772382703,
+   "v4_val_weather": -1.2317709922790527,
+   "v4_val_grid": -0.12576046586036682,
+   "v4_val_market": -0.31398674845695496,
+   "v4_val_audio": -1.8137487173080444,
+   "v4_val_text": 2.4786084607899705
+  }
+ ]
+}
