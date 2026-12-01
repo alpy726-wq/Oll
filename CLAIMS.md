@@ -39,4 +39,13 @@ that model; a failing claim is fixed or withdrawn, never reworded into a pass.
 | C9 | long context | carried state lowers bits/byte deep into held-out documents vs reset |
 | C10 | streaming == full pass and invertibility hold on the trained weights | as B2, B4 |
 
+## L. Living as one system (`pfm/life.py`) — `tests/test_life.py`
+| id | claim | pass if |
+|---|---|---|
+| L1 | reading a stream in pieces == reading it at once (surprise and memory) | rel. dev < 2e-4 |
+| L2 | forget(span): the long-term memory equals one that never stored the span | rel. dev < 1e-4 |
+| L3 | answering leaves the life unchanged unless committed | bitwise |
+| L4 | learning while living lowers the surprise on what it keeps reading; the base model is restorable exactly | |
+| L5 | sensor streams with real, irregular time: pieces == at once | rel. dev < 2e-4 |
+
 Results: `runs/oll_report.json` (generated), summarised in `runs/OLL_REPORT.md`.
